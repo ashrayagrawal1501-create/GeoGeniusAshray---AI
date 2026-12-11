@@ -4,8 +4,18 @@ const form = document.getElementById("chatForm");
 const question = document.getElementById("question");
 const sendButton = document.getElementById("sendButton");
 const webSearch = document.getElementById("webSearch");
-const history = [];
+const STORAGE_KEY = "geogenius-chat-v2";
+let history = [];
 let classroomPassword = "";
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(saved)) history = saved.filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").slice(-30);
+} catch { history = []; }
+
+function saveHistory() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-30))); } catch {}
+}
 
 function addMessage(role, text, citations = []) {
   welcome.style.display = "none";
@@ -21,14 +31,12 @@ function addMessage(role, text, citations = []) {
   if (citations.length) {
     const links = document.createElement("div");
     links.className = "sources";
-    citations.forEach((source) => {
+    citations.forEach(source => {
       try {
         const url = new URL(source.url);
         if (!["https:", "http:"].includes(url.protocol)) return;
         const a = document.createElement("a");
-        a.href = url.href;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer";
         a.textContent = source.title || url.hostname;
         links.appendChild(a);
       } catch {}
@@ -40,11 +48,20 @@ function addMessage(role, text, citations = []) {
   return row;
 }
 
+function restoreChat() {
+  if (!history.length) return;
+  welcome.style.display = "none";
+  history.forEach(m => addMessage(m.role, m.content));
+}
+restoreChat();
+
 async function send(text) {
   const prompt = text.trim();
   if (!prompt || sendButton.disabled) return;
-  addMessage("user", prompt);
   history.push({ role: "user", content: prompt });
+  history = history.slice(-30);
+  saveHistory();
+  addMessage("user", prompt);
   question.value = "";
   question.style.height = "auto";
   sendButton.disabled = true;
@@ -52,8 +69,7 @@ async function send(text) {
   loading.querySelector(".message-body").classList.add("typing");
   try {
     const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: history, webSearch: webSearch.checked, password: classroomPassword })
     });
     const data = await response.json();
@@ -62,46 +78,55 @@ async function send(text) {
       throw new Error("Please enter the classroom password.");
     }
     if (!response.ok) throw new Error(data.error || "Unable to get an answer.");
-    loading.querySelector(".message-body").classList.remove("typing");
-    loading.querySelector(".message-body").textContent = data.answer;
+    const body = loading.querySelector(".message-body");
+    body.classList.remove("typing");
+    body.textContent = data.answer;
     if (data.citations?.length) {
-      const links = document.createElement("div");
-      links.className = "sources";
-      data.citations.forEach((s) => {
-        const a = document.createElement("a");
-        a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = s.title || s.url; links.appendChild(a);
+      const links = document.createElement("div"); links.className = "sources";
+      data.citations.forEach(s => {
+        try {
+          const url = new URL(s.url);
+          if (!["https:", "http:"].includes(url.protocol)) return;
+          const a = document.createElement("a"); a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = s.title || url.hostname; links.appendChild(a);
+        } catch {}
       });
-      loading.querySelector(".message-body").appendChild(links);
+      body.appendChild(links);
     }
     history.push({ role: "assistant", content: data.answer });
+    history = history.slice(-30);
+    saveHistory();
   } catch (error) {
     loading.querySelector(".message-body").classList.remove("typing");
     loading.querySelector(".message-body").textContent = error.message;
+    // Keep the user's question in history so password entry/retry does not lose it.
   } finally {
     sendButton.disabled = false;
     question.focus();
   }
 }
 
-form.addEventListener("submit", (event) => { event.preventDefault(); send(question.value); });
-question.addEventListener("keydown", (event) => {
+form.addEventListener("submit", event => { event.preventDefault(); send(question.value); });
+question.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
 });
 question.addEventListener("input", () => { question.style.height = "auto"; question.style.height = Math.min(question.scrollHeight, 150) + "px"; });
-document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => send(button.dataset.prompt)));
+document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => send(button.dataset.prompt)));
 document.getElementById("newChat").addEventListener("click", () => {
-  history.length = 0; chatArea.replaceChildren(); welcome.style.display = ""; question.focus();
+  history = [];
+  saveHistory();
+  chatArea.replaceChildren(); welcome.style.display = ""; question.focus();
 });
-document.getElementById("passwordForm").addEventListener("submit", (event) => {
+document.getElementById("passwordForm").addEventListener("submit", event => {
   event.preventDefault();
   classroomPassword = document.getElementById("accessPassword").value;
   document.getElementById("passwordOverlay").classList.add("hidden");
   document.getElementById("passwordError").textContent = "";
-  if (history.length) {
-    // Re-submit the most recent prompt after password entry.
-    const last = history.pop();
-    send(last.content);
+  const latestIndex = history.map(m => m.role).lastIndexOf("user");
+  if (latestIndex >= 0) {
+    const latest = history.splice(latestIndex, 1)[0];
+    saveHistory();
+    send(latest.content);
   }
 });
 fetch("/api/config").then(r => r.json()).then(config => {
