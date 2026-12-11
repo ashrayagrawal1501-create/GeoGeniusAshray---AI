@@ -5,223 +5,244 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="GeoGenius AI - Explore, learn, create and discover with AI.">
   <title>GeoGenius AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="app-shell">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-icon">G</div>
-        <div>
-          <h2>GeoGenius</h2>
-          <span>AI PLATFORM</span>
-          <small class="creator-name">Created by Ashray Agrawal</small>
-        </div>
+      <div class="sidebar-brand">
+        <div class="brand-icon">✦</div>
+        <span>GeoGenius <strong>AI</strong></span>
       </div>
 
-      <button class="new-chat-btn" id="newChatBtn">+ New Chat</button>
+      <button class="new-chat-btn" id="newChatBtn">＋ New Chat</button>
 
-      <div class="sidebar-label">YOUR WORKSPACE</div>
-      <button class="sidebar-link active" id="homeBtn">
-        <span>⌂</span> Home
-      </button>
-      <button class="sidebar-link" id="historyBtn">
-        <span>◷</span> Recent Chats
-      </button>
+      <div class="sidebar-section">
+        <p class="sidebar-label">WORKSPACE</p>
 
-      <div class="sidebar-bottom">
-        <div class="user-card">
-          <div class="user-avatar">G</div>
-          <div>
-            <strong>GeoGenius User</strong>
-            <small>Your AI workspace</small>
-          </div>
+        <button class="sidebar-link active" id="homeBtn">
+          <span>⌂</span> Home
+        </button>
+
+        <button class="sidebar-link" data-feature="geomind">
+          <span>🌍</span> GeoMind
+        </button>
+
+        <button class="sidebar-link" data-feature="learn">
+          <span>✧</span> Learn Mode
+        </button>
+
+        <button class="sidebar-link" data-feature="vision">
+          <span>◉</span> See & Understand
+        </button>
+
+        <button class="sidebar-link" data-feature="truth">
+          <span>✓</span> TruthCheck
+        </button>
+
+        <button class="sidebar-link" data-feature="explore">
+          <span>⌘</span> Explore Anything
+        </button>
+
+        <button class="sidebar-link" data-feature="space">
+          <span>▤</span> My Space
+        </button>
+
+        <button class="sidebar-link" data-feature="voice">
+          <span>🎙</span> Voice AI
+        </button>
+
+        <button class="sidebar-link" data-feature="pixel">
+          <span>🎨</span> Pixel Studio
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">PERSONAL</p>
+        <button class="sidebar-link" id="historyBtn">
+          <span>◷</span> Recent Chats
+        </button>
+      </div>
+
+      <div class="sidebar-profile">
+        <div class="profile-avatar">A</div>
+        <div class="profile-info">
+          <strong>Ashray Agrawal</strong>
+          <span>Personal Workspace</span>
         </div>
+        <span class="profile-menu">⋯</span>
       </div>
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
       <header class="topbar">
-        <button class="mobile-menu" id="menuBtn">☰</button>
-        <div class="topbar-title">GeoGenius AI</div>
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div class="topbar-brand">GeoGenius AI</div>
         <div class="topbar-right">
-          <span class="online-dot"></span>
-          <span>AI Online</span>
+          <span class="status-indicator"></span>
+          <span>AI Workspace</span>
         </div>
       </header>
 
       <!-- HOMEPAGE -->
       <section class="homepage" id="homepage">
-        <div class="hero">
-          <div class="hero-tag">✦ YOUR INTELLIGENT WORLD</div>
-          <h1>Welcome to <span>GeoGenius AI</span></h1>
-          <p>One AI. Eight powerful ways to explore, learn and create.</p>
-        </div>
+        <div class="hero-section">
+          <div class="hero-tag">✦ YOUR INTELLIGENT AI WORKSPACE</div>
 
-        <div class="feature-heading">
-          <div>
-            <h2>What would you like to do?</h2>
-            <p>Choose a tool to get started.</p>
-          </div>
-          <span class="feature-count">08 FEATURES</span>
+          <h1>Think bigger.<br><span>Create anything.</span></h1>
+
+          <p>
+            One intelligent space to explore ideas, learn new things,
+            discover the world and create something extraordinary.
+          </p>
         </div>
 
         <div class="feature-grid">
 
-          <button class="feature-card geomind" data-feature="geomind">
+          <button class="feature-card" data-feature="geomind">
             <div class="feature-icon">🌍</div>
-            <div class="feature-number">01</div>
             <h3>GeoMind</h3>
-            <p>Explore places, maps, geography and the world around you.</p>
-            <span class="feature-action">Explore now ↗</span>
+            <p>Explore places, geography and the world.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card learn" data-feature="learn">
-            <div class="feature-icon">🎓</div>
-            <div class="feature-number">02</div>
+          <button class="feature-card" data-feature="learn">
+            <div class="feature-icon">✧</div>
             <h3>Learn Mode</h3>
-            <p>Understand topics, get explanations and test your knowledge.</p>
-            <span class="feature-action">Start learning ↗</span>
+            <p>Understand difficult topics with ease.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card vision" data-feature="vision">
-            <div class="feature-icon">👁️</div>
-            <div class="feature-number">03</div>
+          <button class="feature-card" data-feature="vision">
+            <div class="feature-icon">◉</div>
             <h3>See & Understand</h3>
-            <p>Upload an image and let AI explain what it sees.</p>
-            <span class="feature-action">Explore images ↗</span>
+            <p>Explore and understand visual information.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card truth" data-feature="truth">
-            <div class="feature-icon">🛡️</div>
-            <div class="feature-number">04</div>
+          <button class="feature-card" data-feature="truth">
+            <div class="feature-icon">✓</div>
             <h3>TruthCheck</h3>
-            <p>Investigate claims, compare information and check sources.</p>
-            <span class="feature-action">Check facts ↗</span>
+            <p>Investigate claims and check facts.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card explore" data-feature="explore">
-            <div class="feature-icon">📊</div>
-            <div class="feature-number">05</div>
+          <button class="feature-card" data-feature="explore">
+            <div class="feature-icon">⌘</div>
             <h3>Explore Anything</h3>
-            <p>Turn ideas into diagrams, timelines and visual explanations.</p>
-            <span class="feature-action">Create now ↗</span>
+            <p>Discover ideas, timelines and concepts.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card space" data-feature="space">
-            <div class="feature-icon">📁</div>
-            <div class="feature-number">06</div>
+          <button class="feature-card" data-feature="space">
+            <div class="feature-icon">▤</div>
             <h3>My Space</h3>
-            <p>Keep your notes, conversations and projects organised.</p>
-            <span class="feature-action">Open workspace ↗</span>
+            <p>Organise your notes, ideas and projects.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card voice" data-feature="voice">
-            <div class="feature-icon">🎙️</div>
-            <div class="feature-number">07</div>
+          <button class="feature-card" data-feature="voice">
+            <div class="feature-icon">🎙</div>
             <h3>Voice AI</h3>
-            <p>Speak naturally and interact with your AI assistant.</p>
-            <span class="feature-action">Start talking ↗</span>
+            <p>Talk naturally with your AI assistant.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
-          <button class="feature-card pixel" data-feature="pixel">
+          <button class="feature-card" data-feature="pixel">
             <div class="feature-icon">🎨</div>
-            <div class="feature-number">08</div>
             <h3>Pixel Studio</h3>
-            <p>Create images or edit your own photos with AI.</p>
-            <span class="feature-action">Open Pixel Studio ↗</span>
+            <p>Generate and edit images with AI.</p>
+            <span class="feature-arrow">↗</span>
           </button>
 
         </div>
 
         <footer class="homepage-footer">
-          <span>GeoGenius AI</span>
-          <span>Built to explore beyond limits.</span>
-          <span class="creator-credit">Created by <strong>Ashray Agrawal</strong></span>
+          Powered by GeoGenius AI · Explore without limits
         </footer>
       </section>
 
       <!-- CHAT PAGE -->
       <section class="chat-page hidden" id="chatPage">
-
-        <div class="chat-heading">
-          <button class="back-btn" id="backBtn">← Home</button>
+        <div class="chat-header">
+          <button class="back-btn" id="backBtn">←</button>
           <div>
-            <h2 id="chatTitle">GeoGenius AI</h2>
-            <p id="chatDescription">Your intelligent assistant</p>
+            <h2 id="chatTitle">GeoMind</h2>
+            <p id="chatDescription">Explore the world.</p>
           </div>
         </div>
 
         <div class="chat-messages" id="chatMessages">
           <div class="welcome-message" id="welcomeMessage">
             <div class="welcome-icon">✦</div>
-            <h2>How can I help you?</h2>
-            <p>Ask anything. Let's explore together.</p>
+            <h2>Welcome to GeoGenius AI</h2>
+            <p>What would you like to explore today?</p>
           </div>
         </div>
 
-        <div class="voice-controls" id="voiceControls" style="display: none;">
-          <button type="button" id="pauseVoiceBtn">⏸ Pause</button>
-          <button type="button" id="resumeVoiceBtn">▶ Resume</button>
-          <button type="button" id="stopVoiceBtn">⏹ Stop</button>
+        <div class="chat-input-area">
+          <form id="chatForm" class="chat-form">
+            <textarea
+              id="messageInput"
+              placeholder="Ask GeoGenius anything..."
+              rows="1"
+              required
+            ></textarea>
+
+            <button type="submit" id="sendBtn" class="send-btn">↑</button>
+          </form>
+          <p class="input-disclaimer">GeoGenius AI can make mistakes. Check important information.</p>
         </div>
 
-        <form class="chat-composer" id="chatForm">
-          <textarea
-            id="messageInput"
-            placeholder="Ask GeoGenius anything..."
-            rows="1"
-          ></textarea>
-          <button type="submit" id="sendBtn">↑</button>
-        </form>
-
-        <p class="chat-disclaimer">
-          GeoGenius AI can make mistakes. Verify important information.
-        </p>
-
+        <div class="voice-controls" id="voiceControls" style="display:none;">
+          <button type="button" id="pauseVoiceBtn">Ⅱ Pause</button>
+          <button type="button" id="resumeVoiceBtn" disabled>▶ Resume</button>
+          <button type="button" id="stopVoiceBtn">■ Stop</button>
+        </div>
       </section>
 
       <!-- PIXEL STUDIO -->
-      <section class="chat-page hidden" id="pixelPage">
+      <section class="chat-page pixel-page hidden" id="pixelPage">
 
-        <div class="chat-heading">
-          <button class="back-btn" id="pixelBackBtn">← Home</button>
+        <div class="pixel-header">
+          <button class="back-btn" id="pixelBackBtn">←</button>
           <div>
-            <h2>🎨 Pixel Studio</h2>
-            <p>Create images or transform your own photos.</p>
+            <h2>Pixel Studio</h2>
+            <p>Create and transform images with AI.</p>
           </div>
         </div>
 
         <div class="pixel-workspace">
 
-          <div class="pixel-intro">
-            <div class="pixel-big-icon">✦</div>
-            <h2>Your imagination, brought to life.</h2>
-            <p>Create something new or edit a photo you already have.</p>
-          </div>
-
-          <!-- MODE TABS -->
           <div class="pixel-tabs">
-            <button type="button" class="pixel-tab active" id="createTab">
+            <button class="pixel-tab active" id="createTab" type="button">
               ✨ Create Image
             </button>
-            <button type="button" class="pixel-tab" id="editTab">
-              🖼️ Edit My Photo
+
+            <button class="pixel-tab" id="editTab" type="button">
+              🖼 Edit Photo
             </button>
           </div>
 
           <!-- CREATE IMAGE -->
-          <div id="createPanel" class="pixel-panel">
+          <div class="pixel-panel" id="createPanel">
+            <div class="pixel-intro">
+              <h2>Imagine it. Create it.</h2>
+              <p>Describe your idea and let AI bring it to life.</p>
+            </div>
 
             <form id="pixelForm" class="pixel-form">
               <label for="imagePrompt">Describe your image</label>
 
               <textarea
                 id="imagePrompt"
-                placeholder="Example: A futuristic city floating above the clouds at sunset, cinematic lighting, ultra-detailed..."
+                placeholder="A futuristic city floating above the clouds, cinematic lighting..."
                 rows="5"
                 maxlength="1800"
                 required
@@ -235,33 +256,37 @@
               </div>
             </form>
 
-            <div id="pixelStatus" class="pixel-status" aria-live="polite">
+            <p id="pixelStatus" class="pixel-status">
               Your creations will appear here.
-            </div>
+            </p>
 
             <div id="pixelResult" class="pixel-result hidden">
-              <img id="generatedImage" alt="AI generated artwork">
+              <img id="generatedImage" alt="AI generated image">
+
               <a
                 id="downloadImageBtn"
-                class="pixel-download"
+                class="download-image-btn"
                 download="geogenius-creation.png"
               >
                 ↓ Download Image
               </a>
             </div>
-
           </div>
 
           <!-- EDIT PHOTO -->
-          <div id="editPanel" class="pixel-panel hidden">
+          <div class="pixel-panel hidden" id="editPanel">
+            <div class="pixel-intro">
+              <h2>Transform your photo.</h2>
+              <p>Upload a photo and describe the changes you want.</p>
+            </div>
 
             <div class="edit-upload-area" id="editUploadArea">
-              <div class="edit-upload-icon">📸</div>
+              <div class="upload-icon">↑</div>
               <h3>Upload your photo</h3>
-              <p>Choose a PNG, JPG or WebP image (maximum 8 MB).</p>
+              <p>JPG, PNG or WebP · Maximum 8 MB</p>
 
               <label for="editPhotoInput" class="edit-upload-button">
-                ↑ Choose Photo
+                Choose Photo
               </label>
 
               <input
@@ -273,68 +298,53 @@
             </div>
 
             <div id="editPhotoPreviewArea" class="edit-photo-preview hidden">
-              <img id="editPhotoPreview" alt="Your uploaded photo">
+              <img id="editPhotoPreview" alt="Photo selected for editing">
 
-              <button
-                type="button"
-                id="removeEditPhotoBtn"
-                class="remove-photo-button"
-              >
+              <button type="button" id="removeEditPhotoBtn">
                 ✕ Remove Photo
               </button>
             </div>
 
             <form id="editPhotoForm" class="pixel-form">
-
               <label for="editPrompt">How would you like to edit your photo?</label>
 
               <textarea
                 id="editPrompt"
-                placeholder="Example: Add a beautiful sunset in the background. Keep the person looking natural..."
+                placeholder="For example: Change the background to a beautiful beach at sunset..."
                 rows="4"
-                maxlength="1800"
+                maxlength="1000"
                 required
               ></textarea>
 
               <div class="pixel-form-bottom">
-                <span id="editPromptCount">0 / 1800</span>
+                <span id="editPromptCount">0 / 1000</span>
 
                 <button type="submit" id="editPhotoBtn" disabled>
                   ✨ Edit My Photo
                 </button>
               </div>
-
             </form>
 
-            <div id="editPhotoStatus" class="pixel-status" aria-live="polite">
-              Upload a photo and describe the changes you want.
-            </div>
+            <p id="editPhotoStatus" class="pixel-status">
+              Upload a photo to get started.
+            </p>
 
             <div id="editedPhotoResult" class="pixel-result hidden">
               <h3>Your edited photo</h3>
 
-              <img
-                id="editedPhoto"
-                alt="Your AI edited photo"
-              >
+              <img id="editedPhoto" alt="AI edited photo">
 
               <a
                 id="downloadEditedPhotoBtn"
-                class="pixel-download"
+                class="download-image-btn"
                 download="geogenius-edited-photo.png"
               >
                 ↓ Download Edited Photo
               </a>
             </div>
-
           </div>
 
         </div>
-
-        <p class="chat-disclaimer">
-          AI-generated results may differ from your original photo. Only upload photos you have permission to use.
-        </p>
-
       </section>
 
     </main>
