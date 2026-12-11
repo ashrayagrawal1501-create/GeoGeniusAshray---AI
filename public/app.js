@@ -13,6 +13,99 @@ let messages = [];
 let activeFeature = null;
 let recognition = null;
 
+const voiceControls = document.getElementById("voiceControls");
+const pauseVoiceBtn = document.getElementById("pauseVoiceBtn");
+const resumeVoiceBtn = document.getElementById("resumeVoiceBtn");
+const stopVoiceBtn = document.getElementById("stopVoiceBtn");
+
+// VOICE PLAYBACK CONTROLS
+
+function hideVoiceControls() {
+  if (voiceControls) {
+    voiceControls.style.display = "none";
+  }
+}
+
+function speakAnswer(text) {
+  if (!("speechSynthesis" in window)) {
+    addMessage(
+      "assistant",
+      "Voice playback is not supported in this browser. Try Chrome."
+    );
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-IN";
+
+  utterance.onstart = () => {
+    if (voiceControls) {
+      voiceControls.style.display = "flex";
+    }
+
+    if (pauseVoiceBtn) pauseVoiceBtn.disabled = false;
+    if (resumeVoiceBtn) resumeVoiceBtn.disabled = true;
+  };
+
+  utterance.onend = () => {
+    hideVoiceControls();
+  };
+
+  utterance.onerror = () => {
+    hideVoiceControls();
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+// PAUSE BUTTON
+
+if (pauseVoiceBtn) {
+  pauseVoiceBtn.addEventListener("click", () => {
+    if ("speechSynthesis" in window && speechSynthesis.speaking) {
+      speechSynthesis.pause();
+
+      pauseVoiceBtn.disabled = true;
+
+      if (resumeVoiceBtn) {
+        resumeVoiceBtn.disabled = false;
+      }
+    }
+  });
+}
+
+// RESUME BUTTON
+
+if (resumeVoiceBtn) {
+  resumeVoiceBtn.addEventListener("click", () => {
+    if ("speechSynthesis" in window && speechSynthesis.paused) {
+      speechSynthesis.resume();
+
+      resumeVoiceBtn.disabled = true;
+
+      if (pauseVoiceBtn) {
+        pauseVoiceBtn.disabled = false;
+      }
+    }
+  });
+}
+
+// STOP BUTTON
+
+if (stopVoiceBtn) {
+  stopVoiceBtn.addEventListener("click", () => {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+
+    hideVoiceControls();
+  });
+}
+
+// SEVEN AI FEATURES
+
 const features = {
   geomind: {
     title: "GeoMind",
@@ -122,6 +215,12 @@ function formatText(value) {
 // HOMEPAGE
 
 function showHome() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  hideVoiceControls();
+
   homepage.classList.remove("hidden");
   chatPage.classList.add("hidden");
   activeFeature = null;
@@ -136,6 +235,12 @@ function showHome() {
 // OPEN A FEATURE
 
 function openFeature(featureId) {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  hideVoiceControls();
+
   const feature = features[featureId];
 
   if (!feature) return;
@@ -170,7 +275,7 @@ function openFeature(featureId) {
   });
 }
 
-// NEW PREMIUM CHAT MESSAGE DESIGN
+// CHAT MESSAGE DESIGN
 
 function addMessage(role, content, sources = []) {
   const welcome = document.getElementById("welcomeMessage");
@@ -245,7 +350,7 @@ function addMessage(role, content, sources = []) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-// VOICE BUTTON
+// VOICE INPUT BUTTON
 
 function addVoiceButton() {
   const existing = document.getElementById("voiceControl");
@@ -267,6 +372,12 @@ function addVoiceButton() {
 // VOICE INPUT
 
 function startVoiceInput() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  hideVoiceControls();
+
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
@@ -436,15 +547,8 @@ async function sendMessage(text) {
 
     // VOICE RESPONSE
 
-    if (
-      activeFeature === "voice" &&
-      "speechSynthesis" in window
-    ) {
-      speechSynthesis.cancel();
-
-      speechSynthesis.speak(
-        new SpeechSynthesisUtterance(answer)
-      );
+    if (activeFeature === "voice") {
+      speakAnswer(answer);
     }
 
   } catch (error) {
