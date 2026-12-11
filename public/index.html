@@ -56,7 +56,7 @@
         <div class="hero">
           <div class="hero-tag">✦ YOUR INTELLIGENT WORLD</div>
           <h1>Welcome to <span>GeoGenius AI</span></h1>
-          <p>One AI. Seven powerful ways to explore, learn and create.</p>
+          <p>One AI. Eight powerful ways to explore, learn and create.</p>
         </div>
 
         <div class="feature-heading">
@@ -64,7 +64,7 @@
             <h2>What would you like to do?</h2>
             <p>Choose a tool to get started.</p>
           </div>
-          <span class="feature-count">07 FEATURES</span>
+          <span class="feature-count">08 FEATURES</span>
         </div>
 
         <div class="feature-grid">
@@ -125,6 +125,14 @@
             <span class="feature-action">Start talking ↗</span>
           </button>
 
+          <button class="feature-card pixel" data-feature="pixel">
+            <div class="feature-icon">🎨</div>
+            <div class="feature-number">08</div>
+            <h3>Pixel Studio</h3>
+            <p>Turn your imagination into AI-generated images and artwork.</p>
+            <span class="feature-action">Create images ↗</span>
+          </button>
+
         </div>
 
         <footer class="homepage-footer">
@@ -152,7 +160,6 @@
           </div>
         </div>
 
-        <!-- Voice playback controls -->
         <div class="voice-controls" id="voiceControls" style="display: none;">
           <button type="button" id="pauseVoiceBtn">⏸ Pause</button>
           <button type="button" id="resumeVoiceBtn">▶ Resume</button>
@@ -170,6 +177,65 @@
 
         <p class="chat-disclaimer">
           GeoGenius AI can make mistakes. Verify important information.
+        </p>
+
+      </section>
+
+      <!-- PIXEL STUDIO -->
+      <section class="chat-page hidden" id="pixelPage">
+
+        <div class="chat-heading">
+          <button class="back-btn" id="pixelBackBtn">← Home</button>
+          <div>
+            <h2>🎨 Pixel Studio</h2>
+            <p>Imagine it. Describe it. Create it.</p>
+          </div>
+        </div>
+
+        <div class="pixel-workspace">
+
+          <div class="pixel-intro">
+            <div class="pixel-big-icon">✦</div>
+            <h2>Bring your imagination to life.</h2>
+            <p>Describe any image you want AI to create.</p>
+          </div>
+
+          <form id="pixelForm" class="pixel-form">
+
+            <label for="imagePrompt">Describe your image</label>
+
+            <textarea
+              id="imagePrompt"
+              placeholder="Example: A futuristic city floating above the clouds at sunset, cinematic lighting, ultra-detailed..."
+              rows="5"
+              maxlength="1800"
+              required
+            ></textarea>
+
+            <div class="pixel-form-bottom">
+              <span id="promptCount">0 / 1800</span>
+              <button type="submit" id="generateImageBtn">
+                ✨ Generate Image
+              </button>
+            </div>
+
+          </form>
+
+          <div id="pixelStatus" class="pixel-status" aria-live="polite">
+            Your creations will appear here.
+          </div>
+
+          <div id="pixelResult" class="pixel-result hidden">
+            <img id="generatedImage" alt="AI generated artwork">
+            <a id="downloadImageBtn" class="pixel-download" download="geogenius-creation.jpg">
+              ↓ Download Image
+            </a>
+          </div>
+
+        </div>
+
+        <p class="chat-disclaimer">
+          AI-generated images may not always match your description exactly.
         </p>
 
       </section>
