@@ -1,61 +1,136 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101827" />
-  <strong>GeoGenius</strong>CLASSROOM AI
-<small>Created by Ashray Agrawal</small>
-  <link rel="stylesheet" href="/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="GeoGenius AI - Your intelligent general-purpose AI assistant.">
+  <title>GeoGenius AI</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
   <div class="app-shell">
+
     <aside class="sidebar">
-      <div class="brand"><div class="brand-icon">G</div><div><b>GeoGenius</b><small>CLASSROOM AI</small></div></div>
-      <button class="new-chat" id="newChat">＋ New chat</button>
-      <div class="side-label">LEARNING SPACE</div>
-      <button class="side-link active" id="topicButton">🌍 Industrial Geography</button>
-      <div class="side-note">Ask questions, explore ideas and learn at your own pace.</div>
-      <div class="sidebar-bottom">Made for classroom learning<br/><span>Student teaching project</span></div>
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+          <b>GeoGenius</b>
+          <small>ARTIFICIAL INTELLIGENCE</small>
+        </div>
+      </div>
+
+      <button class="new-chat" id="newChat">
+        ＋ New chat
+      </button>
+
+      <div class="side-label">YOUR AI ASSISTANT</div>
+
+      <div class="side-note">
+        Ask anything. Learn anything. Explore the world.
+      </div>
+
+      <div class="sidebar-bottom">
+        Powered by AI<br>
+        <span>Created by Ashray Agrawal</span>
+      </div>
     </aside>
 
     <main class="main">
+
       <header class="topbar">
-        <div class="mobile-brand">🌍 GeoGenius AI</div>
-        <div class="top-pill">Grade 8 • Learning assistant</div>
+        <div class="mobile-brand">G GeoGenius AI</div>
+        <div class="top-pill">General AI Assistant</div>
       </header>
+
       <section class="welcome" id="welcome">
         <div class="glow"></div>
-        <div class="eyebrow">YOUR CLASSROOM LEARNING PARTNER</div>
-        <h1>Learn something<br/><span>new today.</span></h1>
-        <p>Ask a question, search the web, or explore Industrial Geography with your AI learning assistant.</p>
-        <div class="suggestions">
-          <button class="suggestion" data-prompt="Explain the six factors affecting industrial location with examples."><b>🏭 Industrial location</b><span>Learn all six factors</span></button>
-          <button class="suggestion" data-prompt="What is the difference between developed and developing countries?"><b>🌎 Country comparison</b><span>Understand the difference</span></button>
-          <button class="suggestion" data-prompt="Give me a five-question quiz on industrial location. Ask one question at a time."><b>🧠 Test my knowledge</b><span>Try a quick quiz</span></button>
-          <button class="suggestion" data-prompt="Give me a real-world example of how transport affects where a factory is built."><b>🔎 Real-world examples</b><span>Connect learning to life</span></button>
+
+        <div class="eyebrow">
+          YOUR INTELLIGENT AI ASSISTANT
         </div>
+
+        <h1>
+          Hello!<br>
+          <span>What can I help you with?</span>
+        </h1>
+
+        <p>
+          Ask questions, explore ideas, research topics,
+          solve problems and discover something new.
+        </p>
       </section>
-      <section class="chat-area" id="chatArea" aria-live="polite"></section>
+
+      <section
+        class="chat-area"
+        id="chatArea"
+        aria-live="polite">
+      </section>
+
       <form class="composer" id="chatForm">
-        <textarea id="question" rows="1" placeholder="Ask GeoGenius anything..." aria-label="Ask a question"></textarea>
+
+        <textarea
+          id="question"
+          rows="1"
+          placeholder="Ask GeoGenius anything..."
+          aria-label="Ask GeoGenius anything">
+        </textarea>
+
         <div class="composer-bottom">
-          <label class="search-toggle"><input type="checkbox" id="webSearch" /><span>⌕ Search the web</span></label>
-          <div class="send-group"><span class="enter-hint">Enter to send</span><button class="send" id="sendButton" type="submit" aria-label="Send">↑</button></div>
+
+          <label class="search-toggle">
+            <input type="checkbox" id="webSearch">
+            <span>⌕ Search the web</span>
+          </label>
+
+          <div class="send-group">
+            <span class="enter-hint">Enter to send</span>
+            <button
+              class="send"
+              id="sendButton"
+              type="submit"
+              aria-label="Send">
+              ↑
+            </button>
+          </div>
+
         </div>
       </form>
-      <footer>GeoGenius can make mistakes. Check important information with your teacher.</footer>
+
+      <footer>
+        GeoGenius AI can make mistakes. Verify important information.
+      </footer>
+
     </main>
   </div>
+
   <div class="password-overlay hidden" id="passwordOverlay">
+
     <form id="passwordForm" class="password-card">
-      <div class="brand-icon">G</div><h2>Classroom access</h2>
+
+      <div class="brand-icon">G</div>
+
+      <h2>Classroom access</h2>
+
       <p>Enter the password shared by your teacher.</p>
-      <input id="accessPassword" type="password" placeholder="Classroom password" required />
-      <button class="send wide" type="submit">Continue</button>
+
+      <input
+        id="accessPassword"
+        type="password"
+        placeholder="Classroom password"
+        required>
+
+      <button class="send wide" type="submit">
+        Continue
+      </button>
+
       <div class="error" id="passwordError"></div>
+
     </form>
   </div>
+
   <script src="/app.js"></script>
 </body>
 </html>
