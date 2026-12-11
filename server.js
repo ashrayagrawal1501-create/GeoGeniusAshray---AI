@@ -1,265 +1,267 @@
 
-import "dotenv/config";
-import express from "express";
-import rateLimit from "express-rate-limit";
-import { GoogleGenAI } from "@google/genai";
+require("dotenv").config();
+
+const express = require("express");
+const path = require("path");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-const apiKey = process.env.GOOGLE_API_KEY;
-const tavilyKey = process.env.TAVILY_API_KEY;
-const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const accessPassword = process.env.ACCESS_PASSWORD || "";
+app.use(express.json({ limit: "10mb" }));
+app.use(express.static(path.join(__dirname, "public")));
 
-const gemini = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
+const TAVILY_API_KEY = process.env.TAVILY_API_KEY;
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-app.use(express.json({ limit: "100kb" }));
-app.use(express.static("public"));
+const SYSTEM_INSTRUCTIONS = `
+You are GeoGenius AI, an intelligent all-purpose assistant.
 
-app.use("/api/chat", rateLimit({
-  windowMs: 60 * 1000,
-  limit: 20,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: { error: "Too many questions. Please wait a moment." }
-}));
+You can help with:
+- General knowledge and research
+- Education and learning
+- Geography and locations
+- Science, technology and mathematics
+- Writing and creativity
+- Business and everyday questions
+- Understanding images when image input is actually provided
 
-const systemInstructions = `
-You are GeoGenius AI, a general-purpose AI assistant.
+YOUR PERSONALITY:
+- Give direct, natural and helpful answers.
+- Use simple language.
+- Keep answers concise unless more detail is requested.
+- Understand follow-up questions using the conversation history.
+- Never repeat information unnecessarily.
+- Do not give suggestions for more questions at the end.
+- Do not add unnecessary headings.
+- Do not search the web for greetings or simple conversation.
+- Never pretend to have information you do not have.
 
-You can answer questions about ANY subject, including:
-Science, mathematics, geography, history, technology,
-business, education, current affairs, travel and everyday life.
+SEARCH RULES:
+- Use supplied search results when available.
+- Prefer reliable and official sources.
+- Never invent addresses, phone numbers, businesses or statistics.
+- If sources disagree, explain the disagreement.
+- If information cannot be verified, say so.
+- Do not claim that a business is inside a residential society unless a source confirms it.
+- Distinguish actual local businesses from general tutoring websites.
 
-IMPORTANT RULES:
-
-1. Answer the exact question directly.
-2. Use simple, clear language.
-3. Give detailed answers when necessary.
-4. Understand follow-up questions using conversation history.
-5. Never invent statistics, dates, facts or sources.
-6. For current information, use supplied web search results.
-7. Prefer official government sources for government statistics.
-8. Compare dates and figures when sources disagree.
-9. For local businesses, only mention businesses supported by search results.
-10. Never invent addresses, phone numbers, ratings or opening hours.
-11. Clearly say when information cannot be verified.
-12. Do not restrict answers to geography or school topics.
-13. Do not automatically ask unnecessary follow-up questions.
-14. Never generate suggested questions or clickable question prompts.
-15. Never end with phrases like "Would you like to know more?"
-16. Do not include unrelated suggestions after answering.
-17. Provide useful source links when search results are supplied.
-18. Keep answers appropriate for students.
-
-Finish after answering the question and providing relevant sources.
+FORMATTING:
+- Use clean paragraphs and short bullet points when useful.
+- Do not print raw Markdown link syntax.
+- Do not print duplicate sources.
+- Do not write a separate long source list in your answer.
+- Sources will be displayed separately by the website.
 `;
 
-function validateMessages(messages) {
-  if (!Array.isArray(messages) ||
-      messages.length === 0 ||
-      messages.length > 60) {
-    throw new Error("Please send a valid chat history.");
-  }
-
-  return messages.slice(-30).map((m) => {
-    if (
-      !m ||
-      !["user", "assistant"].includes(m.role) ||
-      typeof m.content !== "string"
-    ) {
-      throw new Error("Invalid message format.");
-    }
-
-    return {
-      role: m.role,
-      content: m.content.slice(0, 5000)
-    };
-  });
+function isGreeting(text) {
+  return /^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|ok|okay|bye)[!.?\s]*$/i.test(
+    text.trim()
+  );
 }
 
-function latestUserIndex(messages) {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].role === "user") return i;
-  }
-  return -1;
+function needsSearch(text, webSearch) {
+  if (!webSearch || isGreeting(text)) return false;
+
+  const searchTerms =
+    /\b(latest|today|current|currently|now|recent|news|price|weather|open now|near me|nearby|in malad|in mumbai|in india|address|phone number|contact|tuition|classes|restaurants|schools|hospitals|businesses|who is|where is|how many have|till date|verify|fact check|is it true|source|official|2026)\b/i;
+
+  return searchTerms.test(text);
 }
 
 function buildSearchQuery(messages) {
-  const index = latestUserIndex(messages);
-  const latest = messages[index]?.content?.trim() || "";
+  const userMessages = messages
+    .filter(message => message.role === "user")
+    .slice(-4)
+    .map(message => message.content);
 
-  const followUp =
-    /^(and|also|what about|how many|how much|when|where|why|who|is it|does it|till date|so far)/i.test(latest) ||
-    /\b(it|they|them|this|that|till date|so far)\b/i.test(latest);
-
-  if (!followUp) return latest;
-
-  const previous = messages
-    .slice(0, index)
-    .filter(m => m.role === "user")
-    .slice(-3)
-    .map(m => m.content);
-
-  return `${previous.join("; ")}. Follow-up question: ${latest}`.slice(-1500);
-}
-
-function shouldSearchAutomatically(question) {
-  return /\b(latest|today|current|currently|this week|this month|2026|2025|till date|so far|statistics|official data|news|near me|nearby|tuition|classes|coaching|restaurant|hospital|shop|business|address|phone number|opening hours|location)\b/i.test(question);
+  return userMessages.join(" ");
 }
 
 async function searchWeb(query) {
-  if (!tavilyKey) {
-    return {
-      results: [],
-      error: "Web search is not configured."
-    };
-  }
+  if (!TAVILY_API_KEY) return [];
 
-  const response = await fetch(
-    "https://api.tavily.com/search",
-    {
+  try {
+    const response = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        api_key: tavilyKey,
+        api_key: TAVILY_API_KEY,
         query,
         search_depth: "advanced",
-        topic: "general",
         max_results: 6,
         include_answer: false
       })
-    }
-  );
+    });
 
-  if (!response.ok) {
-    console.error("Search error:", await response.text());
-    throw new Error("Web search failed.");
+    if (!response.ok) {
+      console.error("Search service error:", response.status);
+      return [];
+    }
+
+    const data = await response.json();
+
+    return (data.results || []).map(result => ({
+      title: result.title || "Source",
+      url: result.url,
+      content: result.content || ""
+    })).filter(result => result.url);
+  } catch (error) {
+    console.error("Search error:", error.message);
+    return [];
   }
+}
+
+function buildSearchContext(results) {
+  if (!results.length) {
+    return "No web search results were available. Do not pretend that a web search was successful.";
+  }
+
+  return results.map((result, index) => `
+SOURCE ${index + 1}
+Title: ${result.title}
+URL: ${result.url}
+Information: ${result.content}
+`).join("\n");
+}
+
+async function askGemini(messages, searchResults) {
+  if (!GOOGLE_API_KEY) {
+    throw new Error("Google API key is missing. Check your Render environment variables.");
+  }
+
+  const contents = messages.map(message => ({
+    role: message.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(message.content || "") }]
+  }));
+
+  const searchContext = searchResults.length
+    ? `\n\nWEB SEARCH RESULTS:\n${buildSearchContext(searchResults)}\n\nUse these sources carefully. Do not invent information.`
+    : "";
+
+  const systemInstruction = SYSTEM_INSTRUCTIONS + searchContext;
+
+  const url =
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GOOGLE_API_KEY}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: systemInstruction }]
+      },
+      contents,
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 1800
+      }
+    })
+  });
 
   const data = await response.json();
 
-  return {
-    results: Array.isArray(data.results)
-      ? data.results.slice(0, 6)
-      : []
-  };
+  if (!response.ok) {
+    console.error("Gemini error:", data);
+
+    if (response.status === 429) {
+      throw new Error("GeoGenius has reached its free AI usage limit. Please try again later.");
+    }
+
+    throw new Error(
+      data.error?.message || "The AI service could not respond."
+    );
+  }
+
+  const answer = data.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || "")
+    .join("")
+    .trim();
+
+  if (!answer) {
+    throw new Error("The AI returned an empty answer. Please try again.");
+  }
+
+  return answer;
 }
 
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!gemini) {
-      return res.status(503).json({
-        error: "AI is not configured. Check GOOGLE_API_KEY in Render."
+    const { messages, webSearch = false } = req.body;
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({
+        error: "Please enter a message."
       });
     }
 
-    const { messages, webSearch, password } = req.body || {};
-
-    if (accessPassword && password !== accessPassword) {
-      return res.status(401).json({
-        error: "Incorrect classroom password."
+    if (messages.length > 60) {
+      return res.status(400).json({
+        error: "Too many messages. Start a new chat."
       });
     }
 
-    const history = validateMessages(messages);
-    const index = latestUserIndex(history);
-    const question = history[index]?.content || "";
+    const validMessages = messages
+      .filter(message =>
+        message &&
+        ["user", "assistant"].includes(message.role) &&
+        typeof message.content === "string"
+      )
+      .map(message => ({
+        role: message.role,
+        content: message.content.slice(0, 12000)
+      }));
 
-    const useSearch =
-      webSearch === true ||
-      shouldSearchAutomatically(question);
+    const lastMessage = validMessages[validMessages.length - 1];
 
-    let citations = [];
-    let searchContext = "";
-
-    if (useSearch) {
-      const query = buildSearchQuery(history);
-      const search = await searchWeb(query);
-
-      if (search.error) {
-        searchContext =
-          "\nWeb search unavailable. Do not pretend to have searched or invent current facts.";
-      } else if (search.results.length > 0) {
-        searchContext =
-          "\n\nWEB SEARCH RESULTS:\n" +
-          search.results.map((r, i) => `
-SOURCE ${i + 1}
-Title: ${r.title || "Untitled"}
-URL: ${r.url || ""}
-Date: ${r.published_date || "Not provided"}
-Information: ${(r.content || "").slice(0, 1800)}
-`).join("\n");
-
-        citations = search.results
-          .filter(r =>
-            typeof r.url === "string" &&
-            /^https?:\/\//i.test(r.url)
-          )
-          .map(r => ({
-            title: r.title || r.url,
-            url: r.url
-          }));
-      } else {
-        searchContext =
-          "\nNo web results found. Do not invent current information.";
-      }
+    if (!lastMessage || lastMessage.role !== "user") {
+      return res.status(400).json({
+        error: "Your latest message could not be read."
+      });
     }
 
-    const contents = history.map((m, i) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{
-        text: m.content + (i === index ? searchContext : "")
-      }]
-    }));
+    let sources = [];
 
-    const result = await gemini.models.generateContent({
-      model,
-      contents,
-      config: {
-        systemInstruction: systemInstructions,
-        maxOutputTokens: 1800,
-        temperature: 0.3
-      }
-    });
+    const query = buildSearchQuery(validMessages);
+
+    if (needsSearch(lastMessage.content, webSearch)) {
+      sources = await searchWeb(query);
+    }
+
+    const answer = await askGemini(validMessages, sources);
 
     res.json({
-      answer: result.text ||
-        "I couldn't create an answer. Please try again.",
-      citations: citations.slice(0, 6),
-      searched: useSearch
+      answer,
+      sources: sources.map(source => ({
+        title: source.title,
+        url: source.url
+      }))
     });
 
-  } catch (err) {
-    console.error("Chat error:", err);
-
-    if (err.status === 429) {
-      return res.status(429).json({
-        error: "The AI usage limit has been reached. Please try again later."
-      });
-    }
-
-    if (err.message === "Web search failed.") {
-      return res.status(502).json({
-        error: "Web search failed. Please try again."
-      });
-    }
+  } catch (error) {
+    console.error("Chat error:", error);
 
     res.status(500).json({
-      error: "Something went wrong. Please try again."
+      error: error.message || "Something went wrong. Please try again."
     });
   }
 });
 
-app.get("/api/config", (_req, res) => {
+app.get("/api/health", (req, res) => {
   res.json({
-    passwordRequired: Boolean(accessPassword)
+    status: "online",
+    name: "GeoGenius AI"
   });
 });
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`GeoGenius AI running on port ${port}`);
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.listen(PORT, () => {
+  console.log(`GeoGenius AI running on port ${PORT}`);
 });
