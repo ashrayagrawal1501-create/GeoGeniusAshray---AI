@@ -57,6 +57,7 @@ Rules:
 - Answer questions beyond geography notes.
 - Explain difficult words simply.
 - Be honest when you don't know something.
+- Do not use LaTeX or dollar signs for equations. Use normal text and symbols such as →, +, and =.
 `;
 app.post("/api/chat", async (req, res) => {
   try {
