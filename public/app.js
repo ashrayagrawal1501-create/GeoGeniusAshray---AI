@@ -15,6 +15,8 @@ let messages = [];
 let activeFeature = null;
 let recognition = null;
 
+// VOICE ELEMENTS
+
 const voiceControls = document.getElementById("voiceControls");
 const pauseVoiceBtn = document.getElementById("pauseVoiceBtn");
 const resumeVoiceBtn = document.getElementById("resumeVoiceBtn");
@@ -30,6 +32,32 @@ const pixelResult = document.getElementById("pixelResult");
 const generatedImage = document.getElementById("generatedImage");
 const downloadImageBtn = document.getElementById("downloadImageBtn");
 const promptCount = document.getElementById("promptCount");
+
+// PHOTO EDITING ELEMENTS
+
+const createTab = document.getElementById("createTab");
+const editTab = document.getElementById("editTab");
+const createPanel = document.getElementById("createPanel");
+const editPanel = document.getElementById("editPanel");
+
+const editUploadArea = document.getElementById("editUploadArea");
+const editPhotoInput = document.getElementById("editPhotoInput");
+const editPhotoPreviewArea = document.getElementById("editPhotoPreviewArea");
+const editPhotoPreview = document.getElementById("editPhotoPreview");
+const removeEditPhotoBtn = document.getElementById("removeEditPhotoBtn");
+
+const editPhotoForm = document.getElementById("editPhotoForm");
+const editPrompt = document.getElementById("editPrompt");
+const editPromptCount = document.getElementById("editPromptCount");
+const editPhotoBtn = document.getElementById("editPhotoBtn");
+const editPhotoStatus = document.getElementById("editPhotoStatus");
+
+const editedPhotoResult = document.getElementById("editedPhotoResult");
+const editedPhoto = document.getElementById("editedPhoto");
+const downloadEditedPhotoBtn = document.getElementById("downloadEditedPhotoBtn");
+
+let selectedEditPhoto = null;
+let editPreviewURL = null;
 
 // VOICE PLAYBACK
 
@@ -272,7 +300,27 @@ function showPixelStudio() {
   }
 }
 
-// PIXEL STUDIO PROMPT COUNTER
+// PIXEL STUDIO TABS
+
+function showPixelTab(tab) {
+  const editing = tab === "edit";
+
+  if (createPanel) createPanel.classList.toggle("hidden", editing);
+  if (editPanel) editPanel.classList.toggle("hidden", !editing);
+
+  if (createTab) createTab.classList.toggle("active", !editing);
+  if (editTab) editTab.classList.toggle("active", editing);
+}
+
+if (createTab) {
+  createTab.addEventListener("click", () => showPixelTab("create"));
+}
+
+if (editTab) {
+  editTab.addEventListener("click", () => showPixelTab("edit"));
+}
+
+// CREATE PROMPT COUNTER
 
 if (imagePrompt && promptCount) {
   imagePrompt.addEventListener("input", () => {
@@ -328,6 +376,153 @@ if (pixelForm) {
     } finally {
       generateImageBtn.disabled = false;
       generateImageBtn.textContent = "✨ Generate Image";
+    }
+  });
+}
+
+// PHOTO UPLOAD AND PREVIEW
+
+function clearEditPhoto() {
+  selectedEditPhoto = null;
+
+  if (editPreviewURL) {
+    URL.revokeObjectURL(editPreviewURL);
+    editPreviewURL = null;
+  }
+
+  if (editPhotoInput) editPhotoInput.value = "";
+  if (editPhotoPreview) editPhotoPreview.removeAttribute("src");
+
+  if (editPhotoPreviewArea) {
+    editPhotoPreviewArea.classList.add("hidden");
+  }
+
+  if (editUploadArea) {
+    editUploadArea.classList.remove("hidden");
+  }
+
+  if (editedPhotoResult) {
+    editedPhotoResult.classList.add("hidden");
+  }
+
+  if (editPhotoStatus) {
+    editPhotoStatus.textContent = "Upload a photo to get started.";
+  }
+}
+
+function handleEditPhoto(file) {
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    editPhotoStatus.textContent = "Please select an image file.";
+    return;
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    editPhotoStatus.textContent = "Your photo must be smaller than 8 MB.";
+    return;
+  }
+
+  clearEditPhoto();
+
+  selectedEditPhoto = file;
+  editPreviewURL = URL.createObjectURL(file);
+
+  if (editPhotoPreview) {
+    editPhotoPreview.src = editPreviewURL;
+  }
+
+  if (editUploadArea) {
+    editUploadArea.classList.add("hidden");
+  }
+
+  if (editPhotoPreviewArea) {
+    editPhotoPreviewArea.classList.remove("hidden");
+  }
+
+  if (editPhotoStatus) {
+    editPhotoStatus.textContent = "Photo uploaded! Describe the changes you want.";
+  }
+}
+
+if (editPhotoInput) {
+  editPhotoInput.addEventListener("change", event => {
+    const file = event.target.files[0];
+    handleEditPhoto(file);
+  });
+}
+
+if (removeEditPhotoBtn) {
+  removeEditPhotoBtn.addEventListener("click", clearEditPhoto);
+}
+
+// PHOTO EDIT PROMPT COUNTER
+
+if (editPrompt && editPromptCount) {
+  editPrompt.addEventListener("input", () => {
+    editPromptCount.textContent = `${editPrompt.value.length} / 1000`;
+  });
+}
+
+// EDIT PHOTO
+
+if (editPhotoForm) {
+  editPhotoForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!selectedEditPhoto) {
+      editPhotoStatus.textContent = "Please upload a photo first.";
+      return;
+    }
+
+    const prompt = editPrompt.value.trim();
+
+    if (!prompt) {
+      editPhotoStatus.textContent = "Describe what you want to change.";
+      return;
+    }
+
+    editPhotoBtn.disabled = true;
+    editPhotoBtn.textContent = "Editing photo...";
+    editPhotoStatus.textContent = "✨ Your photo is being processed. Please wait.";
+
+    if (editedPhotoResult) {
+      editedPhotoResult.classList.add("hidden");
+    }
+
+    try {
+      const formData = new FormData();
+
+      formData.append("image", selectedEditPhoto);
+      formData.append("prompt", prompt);
+
+      const response = await fetch("/api/edit-image", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Photo editing is not available yet.");
+      }
+
+      if (!data.imageUrl) {
+        throw new Error("The server did not return an edited photo.");
+      }
+
+      editedPhoto.src = data.imageUrl;
+      downloadEditedPhotoBtn.href = data.imageUrl;
+
+      editedPhotoResult.classList.remove("hidden");
+      editPhotoStatus.textContent = "Your edited photo is ready!";
+
+    } catch (error) {
+      editPhotoStatus.textContent =
+        error.message || "Could not edit your photo. Please try again.";
+    } finally {
+      editPhotoBtn.disabled = false;
+      editPhotoBtn.textContent = "✨ Edit My Photo";
     }
   });
 }
@@ -570,19 +765,23 @@ document.querySelectorAll(".feature-card").forEach(card => {
 
 // CHAT FORM
 
-chatForm.addEventListener("submit", event => {
-  event.preventDefault();
-  sendMessage(messageInput.value);
-});
+if (chatForm) {
+  chatForm.addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage(messageInput.value);
+  });
+}
 
 // ENTER TO SEND
 
-messageInput.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    chatForm.requestSubmit();
-  }
-});
+if (messageInput) {
+  messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+}
 
 // NEW CHAT
 
