@@ -693,6 +693,188 @@ button { cursor: pointer; }
   color: #a58bff;
 }
 
+/* =================================
+   PIXEL STUDIO - PREMIUM DESIGN
+================================= */
+
+#pixelPage {
+  padding: 35px 24px 60px;
+  color: #f5f6ff;
+}
+
+#pixelPage h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  text-align: center;
+  margin: 18px 0 10px;
+}
+
+#pixelPage h2,
+#pixelPage h3 {
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+#pixelPage p {
+  color: #aab6d1;
+  line-height: 1.6;
+}
+
+#pixelPage button {
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#pixelPage button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+#pixelPage textarea {
+  width: 100%;
+  min-height: 115px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #303e5d;
+  background: #101a30;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+}
+
+#pixelPage textarea:focus {
+  border-color: #9475ff;
+  box-shadow: 0 0 0 3px rgba(148,117,255,0.15);
+}
+
+#pixelPage textarea::placeholder {
+  color: #7886a4;
+}
+
+#editUploadArea {
+  border: 2px dashed #53628c;
+  border-radius: 18px;
+  background: rgba(105, 113, 190, 0.07);
+  padding: 35px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+#editUploadArea:hover {
+  border-color: #a18aff;
+  background: rgba(145, 113, 255, 0.12);
+}
+
+#editPhotoPreview {
+  max-width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-top: 15px;
+}
+
+#editPhotoBtn,
+#generateImageBtn {
+  background: linear-gradient(110deg, #7955ed, #a45df5);
+  color: white;
+  border: none;
+  padding: 14px 26px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 750;
+  box-shadow: 0 7px 25px rgba(125, 85, 237, 0.25);
+}
+
+#editPhotoBtn:hover,
+#generateImageBtn:hover {
+  box-shadow: 0 10px 30px rgba(125, 85, 237, 0.4);
+}
+
+#removeEditPhotoBtn {
+  background: #302039;
+  color: #ffb5c0;
+}
+
+#downloadEditedPhotoBtn,
+#downloadImageBtn {
+  background: #183d36;
+  color: #8ef0c4;
+}
+
+#editedPhoto,
+#generatedImage {
+  max-width: 100%;
+  border-radius: 18px;
+  margin-top: 20px;
+  box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+}
+
+#pixelPage input[type="file"] {
+  color: #c6cde0;
+  font-size: 14px;
+}
+
+#pixelPage label {
+  display: block;
+  color: #e8eaff;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+
+#editPromptCount {
+  color: #8f9bb8;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+#editPhotoStatus,
+#pixelStatus {
+  color: #b9a8ff;
+  margin-top: 12px;
+}
+
+#editPhotoForm,
+#pixelForm {
+  max-width: 850px;
+  margin: 25px auto;
+}
+
+#editPhotoPreviewArea,
+#editedPhotoResult,
+#pixelResult {
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  #pixelPage {
+    padding: 22px 14px 40px;
+  }
+
+  #pixelPage h1 {
+    font-size: 29px;
+  }
+
+  #pixelPage button {
+    max-width: 100%;
+  }
+
+  #editUploadArea {
+    padding: 25px 14px;
+  }
+}
+
+
 .pixel-intro h2 {
   font-size: 27px;
   margin-bottom: 10px;
