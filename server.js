@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "15mb" }));
+app.use(express.json({ limit: "20mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
@@ -21,7 +21,9 @@ const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const IMAGE_EDIT_MODEL = "@cf/runwayml/stable-diffusion-v1-5-img2img";
 
 const SYSTEM_INSTRUCTIONS = `
 You are GeoGenius AI, an intelligent all-purpose assistant.
@@ -201,6 +203,55 @@ async function askGemini(messages, searchResults) {
   return answer;
 }
 
+// SHARED CLOUDFLARE IMAGE REQUEST
+async function runCloudflareImage(model, input) {
+  const cloudflareUrl =
+    `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`;
+
+  const response = await fetch(cloudflareUrl, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(input)
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Cloudflare image error:", errorText);
+    throw new Error("The image service could not complete your request.");
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+
+  if (contentType.startsWith("image/")) {
+    const buffer = Buffer.from(await response.arrayBuffer());
+
+    return {
+      mimeType: contentType.split(";")[0],
+      base64: buffer.toString("base64")
+    };
+  }
+
+  const data = await response.json();
+
+  const base64 =
+    data.result?.image ||
+    data.result?.image_b64 ||
+    data.image;
+
+  if (!base64) {
+    console.error("Unexpected Cloudflare response:", data);
+    throw new Error("The image service returned no image.");
+  }
+
+  return {
+    mimeType: "image/png",
+    base64
+  };
+}
+
 // CHAT API
 app.post("/api/chat", async (req, res) => {
   try {
@@ -264,14 +315,14 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// PIXEL STUDIO IMAGE GENERATION API
+// PIXEL STUDIO: CREATE IMAGE FROM TEXT
 app.post("/api/generate-image", async (req, res) => {
   try {
     const { prompt } = req.body;
 
     if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
       return res.status(503).json({
-        error: "Pixel Studio is not configured yet. Add the Cloudflare credentials to your environment variables."
+        error: "Pixel Studio is not configured yet."
       });
     }
 
@@ -287,60 +338,94 @@ app.post("/api/generate-image", async (req, res) => {
       });
     }
 
-    const cloudflareUrl =
-      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${IMAGE_MODEL}`;
-
-    const response = await fetch(cloudflareUrl, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        prompt: prompt.trim(),
-        steps: 4
-      })
+    const result = await runCloudflareImage(IMAGE_MODEL, {
+      prompt: prompt.trim(),
+      steps: 4
     });
-
-    const contentType = response.headers.get("content-type") || "";
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Cloudflare image error:", errorText);
-
-      return res.status(response.status).json({
-        error: "Image generation failed. Check your Cloudflare account, token and usage limit."
-      });
-    }
-
-    let imageBase64;
-
-    if (contentType.includes("image/")) {
-      const imageBuffer = Buffer.from(await response.arrayBuffer());
-      imageBase64 = imageBuffer.toString("base64");
-    } else {
-      const data = await response.json();
-      imageBase64 = data.result?.image || data.image;
-
-      if (!imageBase64) {
-        console.error("Unexpected image response:", data);
-
-        return res.status(502).json({
-          error: "The image service returned an unexpected response."
-        });
-      }
-    }
 
     res.json({
       success: true,
-      imageUrl: `data:image/jpeg;base64,${imageBase64}`
+      imageUrl: `data:${result.mimeType};base64,${result.base64}`
     });
 
   } catch (error) {
-    console.error("Pixel Studio error:", error);
+    console.error("Image generation error:", error);
 
     res.status(500).json({
-      error: "Pixel Studio could not create the image. Please try again."
+      error: error.message || "Pixel Studio could not create the image."
+    });
+  }
+});
+
+// PIXEL STUDIO: EDIT AN UPLOADED PHOTO
+app.post("/api/edit-photo", async (req, res) => {
+  try {
+    const { prompt, image } = req.body;
+
+    if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+      return res.status(503).json({
+        error: "Photo editing is not configured."
+      });
+    }
+
+    if (typeof prompt !== "string" || !prompt.trim()) {
+      return res.status(400).json({
+        error: "Please describe how you want to edit your photo."
+      });
+    }
+
+    if (prompt.trim().length > 1800) {
+      return res.status(400).json({
+        error: "Please keep your editing instructions under 1800 characters."
+      });
+    }
+
+    if (typeof image !== "string") {
+      return res.status(400).json({
+        error: "Please upload a photo first."
+      });
+    }
+
+    const match = image.match(
+      /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/
+    );
+
+    if (!match) {
+      return res.status(400).json({
+        error: "Please upload a PNG, JPG or WebP photo."
+      });
+    }
+
+    const imageBase64 = match[2];
+    const imageBuffer = Buffer.from(imageBase64, "base64");
+
+    if (
+      imageBuffer.length === 0 ||
+      imageBuffer.length > 8 * 1024 * 1024
+    ) {
+      return res.status(413).json({
+        error: "Please upload a photo smaller than 8 MB."
+      });
+    }
+
+    const result = await runCloudflareImage(IMAGE_EDIT_MODEL, {
+      prompt: prompt.trim(),
+      image_b64: imageBase64,
+      strength: 0.65,
+      num_steps: 20,
+      guidance: 7.5
+    });
+
+    res.json({
+      success: true,
+      imageUrl: `data:${result.mimeType};base64,${result.base64}`
+    });
+
+  } catch (error) {
+    console.error("Photo editing error:", error);
+
+    res.status(500).json({
+      error: error.message || "Could not edit your photo. Please try again."
     });
   }
 });
@@ -351,6 +436,9 @@ app.get("/api/health", (req, res) => {
     status: "online",
     name: "GeoGenius AI",
     imageGeneration: Boolean(
+      CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN
+    ),
+    photoEditing: Boolean(
       CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN
     )
   });
