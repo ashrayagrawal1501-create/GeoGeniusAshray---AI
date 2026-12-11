@@ -3,6 +3,8 @@ import dotenv from "dotenv";
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
+import multer from "multer";
+import sharp from "sharp";
 
 dotenv.config();
 
@@ -13,6 +15,23 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "20mb" }));
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, callback) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(
+        new Error("Only JPG, PNG and WebP photos are supported.")
+      );
+    }
+
+    callback(null, true);
+  }
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
@@ -23,7 +42,7 @@ const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const IMAGE_EDIT_MODEL = "@cf/runwayml/stable-diffusion-v1-5-img2img";
+const IMAGE_EDIT_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 
 const SYSTEM_INSTRUCTIONS = `
 You are GeoGenius AI, an intelligent all-purpose assistant.
@@ -358,9 +377,9 @@ app.post("/api/generate-image", async (req, res) => {
 });
 
 // PIXEL STUDIO: EDIT AN UPLOADED PHOTO
-app.post("/api/edit-photo", async (req, res) => {
+app.post("/api/edit-image", upload.single("image"), async (req, res) => {
   try {
-    const { prompt, image } = req.body;
+    const prompt = req.body.prompt;
 
     if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
       return res.status(503).json({
@@ -374,51 +393,83 @@ app.post("/api/edit-photo", async (req, res) => {
       });
     }
 
-    if (prompt.trim().length > 1800) {
+    if (prompt.trim().length > 1000) {
       return res.status(400).json({
-        error: "Please keep your editing instructions under 1800 characters."
+        error: "Please keep your editing instructions under 1000 characters."
       });
     }
 
-    if (typeof image !== "string") {
+    if (!req.file) {
       return res.status(400).json({
         error: "Please upload a photo first."
       });
     }
 
-    const match = image.match(
-      /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/
+    // Resize uploaded photo to the model's supported reference size.
+    const imageBuffer = await sharp(req.file.buffer)
+      .rotate()
+      .resize(512, 512, {
+        fit: "inside",
+        withoutEnlargement: true
+      })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+
+    const form = new FormData();
+
+    form.append("prompt", prompt.trim());
+    form.append(
+      "input_image_0",
+      new Blob([imageBuffer], { type: "image/jpeg" }),
+      "uploaded-photo.jpg"
     );
 
-    if (!match) {
-      return res.status(400).json({
-        error: "Please upload a PNG, JPG or WebP photo."
-      });
-    }
+    const cloudflareUrl =
+      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${IMAGE_EDIT_MODEL}`;
 
-    const imageBase64 = match[2];
-    const imageBuffer = Buffer.from(imageBase64, "base64");
-
-    if (
-      imageBuffer.length === 0 ||
-      imageBuffer.length > 8 * 1024 * 1024
-    ) {
-      return res.status(413).json({
-        error: "Please upload a photo smaller than 8 MB."
-      });
-    }
-
-    const result = await runCloudflareImage(IMAGE_EDIT_MODEL, {
-      prompt: prompt.trim(),
-      image_b64: imageBase64,
-      strength: 0.65,
-      num_steps: 20,
-      guidance: 7.5
+    const response = await fetch(cloudflareUrl, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`
+      },
+      body: form
     });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Cloudflare editing error:", errorText);
+
+      throw new Error(
+        "The photo editing service could not complete your request. Please try again."
+      );
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+
+    let base64;
+    let mimeType = "image/png";
+
+    if (contentType.startsWith("image/")) {
+      const outputBuffer = Buffer.from(await response.arrayBuffer());
+      base64 = outputBuffer.toString("base64");
+      mimeType = contentType.split(";")[0];
+    } else {
+      const data = await response.json();
+
+      base64 =
+        data.result?.image ||
+        data.result?.image_b64 ||
+        data.image;
+
+      if (!base64) {
+        console.error("Unexpected editing response:", data);
+        throw new Error("The editing service returned no image.");
+      }
+    }
 
     res.json({
       success: true,
-      imageUrl: `data:${result.mimeType};base64,${result.base64}`
+      imageUrl: `data:${mimeType};base64,${base64}`
     });
 
   } catch (error) {
@@ -442,6 +493,25 @@ app.get("/api/health", (req, res) => {
       CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN
     )
   });
+});
+
+// HANDLE UPLOAD ERRORS
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      error: error.code === "LIMIT_FILE_SIZE"
+        ? "Please upload a photo smaller than 8 MB."
+        : "There was a problem uploading your photo."
+    });
+  }
+
+  if (error) {
+    return res.status(400).json({
+      error: error.message || "Something went wrong."
+    });
+  }
+
+  next();
 });
 
 app.get("*", (req, res) => {
