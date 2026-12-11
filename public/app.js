@@ -11,7 +11,6 @@ const STORAGE_KEY = "geogenius-workspace-v3";
 
 let messages = [];
 let activeFeature = null;
-let webSearch = false;
 let recognition = null;
 
 const features = {
@@ -58,6 +57,8 @@ const features = {
   }
 };
 
+// SAVE CONVERSATION
+
 function saveMessages() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -69,9 +70,12 @@ function saveMessages() {
   }
 }
 
+// LOAD CONVERSATION
+
 function loadMessages() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
     if (saved && Array.isArray(saved.messages)) {
       messages = saved.messages;
     }
@@ -79,6 +83,8 @@ function loadMessages() {
     messages = [];
   }
 }
+
+// SECURE TEXT FORMATTING
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -113,6 +119,8 @@ function formatText(value) {
   return text;
 }
 
+// HOMEPAGE
+
 function showHome() {
   homepage.classList.remove("hidden");
   chatPage.classList.add("hidden");
@@ -125,11 +133,15 @@ function showHome() {
   document.getElementById("homeBtn").classList.add("active");
 }
 
+// OPEN A FEATURE
+
 function openFeature(featureId) {
   const feature = features[featureId];
+
   if (!feature) return;
 
   activeFeature = featureId;
+
   homepage.classList.add("hidden");
   chatPage.classList.remove("hidden");
 
@@ -158,30 +170,55 @@ function openFeature(featureId) {
   });
 }
 
+// NEW PREMIUM CHAT MESSAGE DESIGN
+
 function addMessage(role, content, sources = []) {
   const welcome = document.getElementById("welcomeMessage");
+
   if (welcome) welcome.remove();
 
-  const message = document.createElement("div");
-  message.className = `message ${role}`;
+  const isUser = role === "user";
 
-  const label = role === "user" ? "You" : "GeoGenius";
+  const message = document.createElement("div");
+
+  message.className = `chat-message ${
+    isUser ? "user-message" : "assistant-message"
+  }`;
 
   message.innerHTML = `
-    <div class="message-label">${label}</div>
-    <div class="message-content">${formatText(content)}</div>
+    ${!isUser ? `
+      <div class="chat-avatar">✦</div>
+    ` : ""}
+
+    <div class="chat-bubble">
+      <div class="chat-sender">
+        ${isUser ? "You" : "GeoGenius"}
+      </div>
+
+      <div class="message-content">
+        ${formatText(content)}
+      </div>
+    </div>
   `;
 
-  if (sources.length && role === "assistant") {
+  // DISPLAY SOURCES
+
+  if (sources.length && !isUser) {
     const sourceBox = document.createElement("div");
+
     sourceBox.className = "message-sources";
 
     const heading = document.createElement("strong");
+
     heading.textContent = "Sources";
+
     sourceBox.appendChild(heading);
 
     sources.forEach(source => {
-      const url = typeof source === "string" ? source : source.url;
+      const url = typeof source === "string"
+        ? source
+        : source.url;
+
       const title = typeof source === "string"
         ? source
         : (source.title || source.url);
@@ -189,27 +226,34 @@ function addMessage(role, content, sources = []) {
       if (!url || !/^https?:\/\//i.test(url)) return;
 
       const link = document.createElement("a");
+
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = title;
+
       sourceBox.appendChild(link);
     });
 
-    if (sourceBox.querySelectorAll("a").length) {
-      message.appendChild(sourceBox);
+    if (sourceBox.querySelector("a")) {
+      message.querySelector(".chat-bubble").appendChild(sourceBox);
     }
   }
 
   chatMessages.appendChild(message);
+
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
+// VOICE BUTTON
+
 function addVoiceButton() {
   const existing = document.getElementById("voiceControl");
+
   if (existing) existing.remove();
 
   const button = document.createElement("button");
+
   button.id = "voiceControl";
   button.className = "voice-control";
   button.type = "button";
@@ -220,13 +264,19 @@ function addVoiceButton() {
   chatMessages.appendChild(button);
 }
 
+// VOICE INPUT
+
 function startVoiceInput() {
   const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    addMessage("assistant",
-      "Voice input is not supported in this browser. Try Chrome.");
+    addMessage(
+      "assistant",
+      "Voice input is not supported in this browser. Try Chrome."
+    );
+
     return;
   }
 
@@ -235,50 +285,69 @@ function startVoiceInput() {
   }
 
   recognition = new SpeechRecognition();
+
   recognition.lang = "en-IN";
   recognition.interimResults = false;
 
   recognition.onstart = () => {
-    document.getElementById("voiceControl").textContent =
-      "🎙️ Listening...";
+    const button = document.getElementById("voiceControl");
+
+    if (button) button.textContent = "🎙️ Listening...";
   };
 
   recognition.onresult = event => {
     messageInput.value = event.results[0][0].transcript;
     messageInput.focus();
-    document.getElementById("voiceControl").textContent =
-      "🎙️ Speak";
+
+    const button = document.getElementById("voiceControl");
+
+    if (button) button.textContent = "🎙️ Speak";
   };
 
   recognition.onerror = () => {
-    document.getElementById("voiceControl").textContent =
-      "🎙️ Speak";
+    const button = document.getElementById("voiceControl");
+
+    if (button) button.textContent = "🎙️ Speak";
   };
 
   recognition.onend = () => {
     const button = document.getElementById("voiceControl");
+
     if (button) button.textContent = "🎙️ Speak";
   };
 
   recognition.start();
 }
 
+// TYPING INDICATOR
+
 function showTyping() {
   const typing = document.createElement("div");
+
   typing.id = "typingIndicator";
-  typing.className = "message assistant";
+  typing.className = "chat-message assistant-message";
+
   typing.innerHTML = `
-    <div class="message-label">GeoGenius</div>
-    <div class="message-content">Thinking...</div>
+    <div class="chat-avatar">✦</div>
+
+    <div class="chat-bubble">
+      <div class="chat-sender">GeoGenius</div>
+      <div class="message-content">Thinking...</div>
+    </div>
   `;
+
   chatMessages.appendChild(typing);
+
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
+
+// SEND MESSAGE TO AI
 
 async function sendMessage(text) {
   if (!text.trim()) return;
 
   const feature = features[activeFeature];
+
   if (!feature) return;
 
   const cleanText = text.trim();
@@ -294,6 +363,7 @@ async function sendMessage(text) {
 
   messageInput.value = "";
   messageInput.disabled = true;
+
   document.getElementById("sendBtn").disabled = true;
 
   showTyping();
@@ -302,8 +372,10 @@ async function sendMessage(text) {
     const featureInstruction =
       `[Current mode: ${feature.title}. ${feature.instruction}]\n\n`;
 
-    const requestMessages = messages.slice(-30).map((message, index) => {
-      if (index === messages.slice(-30).length - 1) {
+    const recentMessages = messages.slice(-30);
+
+    const requestMessages = recentMessages.map((message, index) => {
+      if (index === recentMessages.length - 1) {
         return {
           role: message.role,
           content: featureInstruction + message.content
@@ -315,25 +387,35 @@ async function sendMessage(text) {
 
     const response = await fetch("/api/chat", {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json"
       },
+
       body: JSON.stringify({
         messages: requestMessages,
-        webSearch: activeFeature === "geomind" ||
-                   activeFeature === "truth"
+
+        webSearch:
+          activeFeature === "geomind" ||
+          activeFeature === "truth"
       })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || data.message ||
-        "The AI could not respond. Please try again.");
+      throw new Error(
+        data.error ||
+        data.message ||
+        "The AI could not respond. Please try again."
+      );
     }
 
     const answer =
-      data.answer || data.reply || data.response || data.text;
+      data.answer ||
+      data.reply ||
+      data.response ||
+      data.text;
 
     if (!answer) {
       throw new Error("The AI returned an empty response.");
@@ -352,48 +434,67 @@ async function sendMessage(text) {
 
     saveMessages();
 
-    if (activeFeature === "voice" && "speechSynthesis" in window) {
+    // VOICE RESPONSE
+
+    if (
+      activeFeature === "voice" &&
+      "speechSynthesis" in window
+    ) {
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+
+      speechSynthesis.speak(
+        new SpeechSynthesisUtterance(answer)
+      );
     }
 
   } catch (error) {
     document.getElementById("typingIndicator")?.remove();
 
-    addMessage("assistant",
-      error.message || "Something went wrong. Please try again.");
+    addMessage(
+      "assistant",
+      error.message || "Something went wrong. Please try again."
+    );
 
   } finally {
     messageInput.disabled = false;
+
     document.getElementById("sendBtn").disabled = false;
+
     messageInput.focus();
   }
 }
 
-// Feature cards
+// FEATURE CARDS
+
 document.querySelectorAll(".feature-card").forEach(card => {
   card.addEventListener("click", () => {
     openFeature(card.dataset.feature);
   });
 });
 
-// Chat form
+// CHAT FORM
+
 chatForm.addEventListener("submit", event => {
   event.preventDefault();
+
   sendMessage(messageInput.value);
 });
 
-// Enter to send, Shift + Enter for a new line
+// ENTER TO SEND
+
 messageInput.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
+
     chatForm.requestSubmit();
   }
 });
 
-// New chat
+// NEW CHAT
+
 document.getElementById("newChatBtn").addEventListener("click", () => {
   messages = [];
+
   saveMessages();
 
   if (activeFeature) {
@@ -403,12 +504,14 @@ document.getElementById("newChatBtn").addEventListener("click", () => {
   }
 });
 
-// Home
+// HOME BUTTON
+
 document.getElementById("homeBtn").addEventListener("click", showHome);
 
 document.getElementById("backBtn").addEventListener("click", showHome);
 
-// Recent chats
+// RECENT CHATS
+
 document.getElementById("historyBtn").addEventListener("click", () => {
   loadMessages();
 
@@ -419,7 +522,11 @@ document.getElementById("historyBtn").addEventListener("click", () => {
   chatMessages.innerHTML = "";
 
   if (messages.length === 0) {
-    addMessage("assistant", "Your recent conversations will appear here when you start chatting.");
+    addMessage(
+      "assistant",
+      "Your recent conversations will appear here when you start chatting."
+    );
+
     return;
   }
 
@@ -431,11 +538,14 @@ document.getElementById("historyBtn").addEventListener("click", () => {
   });
 });
 
-// Mobile sidebar
+// MOBILE SIDEBAR
+
 document.getElementById("menuBtn").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
-// Start
+// START WEBSITE
+
 loadMessages();
+
 showHome();
