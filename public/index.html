@@ -4,131 +4,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="GeoGenius AI - Your intelligent general-purpose AI assistant.">
+  <meta name="theme-color" content="#080d1b">
   <title>GeoGenius AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
   <div class="app-shell">
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-icon">G</div>
         <div>
-          <b>GeoGenius</b>
-          <small>ARTIFICIAL INTELLIGENCE</small>
+          <h2>GeoGenius</h2>
+          <span>AI PLATFORM</span>
         </div>
       </div>
 
-      <button class="new-chat" id="newChat">
-        ＋ New chat
+      <button class="new-chat-btn" id="newChatBtn">
+        + New Chat
       </button>
 
-      <div class="side-label">YOUR AI ASSISTANT</div>
-
-      <div class="side-note">
-        Ask anything. Learn anything. Explore the world.
-      </div>
+      <div class="sidebar-label">YOUR WORKSPACE</div>
+      <button class="sidebar-link active" id="homeBtn">
+        <span>⌂</span> Home
+      </button>
+      <button class="sidebar-link" id="historyBtn">
+        <span>◷</span> Recent Chats
+      </button>
 
       <div class="sidebar-bottom">
-        Powered by AI<br>
-        <span>Created by Ashray Agrawal</span>
+        <div class="user-card">
+          <div class="user-avatar">G</div>
+          <div>
+            <strong>GeoGenius User</strong>
+            <small>Your AI workspace</small>
+          </div>
+        </div>
       </div>
     </aside>
 
-    <main class="main">
+    <main class="main-content">
 
       <header class="topbar">
-        <div class="mobile-brand">G GeoGenius AI</div>
-        <div class="top-pill">General AI Assistant</div>
+        <button class="mobile-menu" id="menuBtn">☰</button>
+        <div class="topbar-title">GeoGenius AI</div>
+        <div class="topbar-right">
+          <span class="online-dot"></span>
+          <span>AI Online</span>
+        </div>
       </header>
 
-      <section class="welcome" id="welcome">
-        <div class="glow"></div>
-
-        <div class="eyebrow">
-          YOUR INTELLIGENT AI ASSISTANT
+      <section class="homepage" id="homepage">
+        <div class="hero">
+          <div class="hero-tag">✦ YOUR INTELLIGENT WORLD</div>
+          <h1>Welcome to <span>GeoGenius AI</span></h1>
+          <p>One AI. Seven powerful ways to explore, learn and create.</p>
         </div>
 
-        <h1>
-          Hello!<br>
-          <span>What can I help you with?</span>
-        </h1>
+        <div class="feature-heading">
+          <div>
+            <h2>What would you like to do?</h2>
+            <p>Choose a tool to get started.</p>
+          </div>
+          <span class="feature-count">07 FEATURES</span>
+        </div>
 
-        <p>
-          Ask questions, explore ideas, research topics,
-          solve problems and discover something new.
+        <div class="feature-grid">
+
+          <button class="feature-card geomind" data-feature="geomind">
+            <div class="feature-icon">🌍</div>
+            <div class="feature-number">01</div>
+            <h3>GeoMind</h3>
+            <p>Explore places, maps, geography and the world around you.</p>
+            <span class="feature-action">Explore now ↗</span>
+          </button>
+
+          <button class="feature-card learn" data-feature="learn">
+            <div class="feature-icon">🎓</div>
+            <div class="feature-number">02</div>
+            <h3>Learn Mode</h3>
+            <p>Understand topics, get explanations and test your knowledge.</p>
+            <span class="feature-action">Start learning ↗</span>
+          </button>
+
+          <button class="feature-card vision" data-feature="vision">
+            <div class="feature-icon">👁️</div>
+            <div class="feature-number">03</div>
+            <h3>See & Understand</h3>
+            <p>Upload an image and let AI explain what it sees.</p>
+            <span class="feature-action">Explore images ↗</span>
+          </button>
+
+          <button class="feature-card truth" data-feature="truth">
+            <div class="feature-icon">🛡️</div>
+            <div class="feature-number">04</div>
+            <h3>TruthCheck</h3>
+            <p>Investigate claims, compare information and check sources.</p>
+            <span class="feature-action">Check facts ↗</span>
+          </button>
+
+          <button class="feature-card explore" data-feature="explore">
+            <div class="feature-icon">📊</div>
+            <div class="feature-number">05</div>
+            <h3>Explore Anything</h3>
+            <p>Turn ideas into diagrams, timelines and visual explanations.</p>
+            <span class="feature-action">Create now ↗</span>
+          </button>
+
+          <button class="feature-card space" data-feature="space">
+            <div class="feature-icon">📁</div>
+            <div class="feature-number">06</div>
+            <h3>My Space</h3>
+            <p>Keep your notes, conversations and projects organised.</p>
+            <span class="feature-action">Open workspace ↗</span>
+          </button>
+
+          <button class="feature-card voice" data-feature="voice">
+            <div class="feature-icon">🎙️</div>
+            <div class="feature-number">07</div>
+            <h3>Voice AI</h3>
+            <p>Speak naturally and interact with your AI assistant.</p>
+            <span class="feature-action">Start talking ↗</span>
+          </button>
+
+        </div>
+
+        <footer class="homepage-footer">
+          <span>GeoGenius AI</span>
+          <span>Built to explore beyond limits.</span>
+        </footer>
+      </section>
+
+      <section class="chat-page hidden" id="chatPage">
+        <div class="chat-heading">
+          <button class="back-btn" id="backBtn">← Home</button>
+          <div>
+            <h2 id="chatTitle">GeoGenius AI</h2>
+            <p id="chatDescription">Your intelligent assistant</p>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="welcome-message" id="welcomeMessage">
+            <div class="welcome-icon">✦</div>
+            <h2>How can I help you?</h2>
+            <p>Ask anything. Let's explore together.</p>
+          </div>
+        </div>
+
+        <form class="chat-composer" id="chatForm">
+          <textarea
+            id="messageInput"
+            placeholder="Ask GeoGenius anything..."
+            rows="1"
+          ></textarea>
+          <button type="submit" id="sendBtn">↑</button>
+        </form>
+
+        <p class="chat-disclaimer">
+          GeoGenius AI can make mistakes. Verify important information.
         </p>
       </section>
 
-      <section
-        class="chat-area"
-        id="chatArea"
-        aria-live="polite">
-      </section>
-
-      <form class="composer" id="chatForm">
-
-        <textarea
-          id="question"
-          rows="1"
-          placeholder="Ask GeoGenius anything..."
-          aria-label="Ask GeoGenius anything">
-        </textarea>
-
-        <div class="composer-bottom">
-
-          <label class="search-toggle">
-            <input type="checkbox" id="webSearch">
-            <span>⌕ Search the web</span>
-          </label>
-
-          <div class="send-group">
-            <span class="enter-hint">Enter to send</span>
-            <button
-              class="send"
-              id="sendButton"
-              type="submit"
-              aria-label="Send">
-              ↑
-            </button>
-          </div>
-
-        </div>
-      </form>
-
-      <footer>
-        GeoGenius AI can make mistakes. Verify important information.
-      </footer>
-
     </main>
-  </div>
-
-  <div class="password-overlay hidden" id="passwordOverlay">
-
-    <form id="passwordForm" class="password-card">
-
-      <div class="brand-icon">G</div>
-
-      <h2>Classroom access</h2>
-
-      <p>Enter the password shared by your teacher.</p>
-
-      <input
-        id="accessPassword"
-        type="password"
-        placeholder="Classroom password"
-        required>
-
-      <button class="send wide" type="submit">
-        Continue
-      </button>
-
-      <div class="error" id="passwordError"></div>
-
-    </form>
   </div>
 
   <script src="/app.js"></script>
