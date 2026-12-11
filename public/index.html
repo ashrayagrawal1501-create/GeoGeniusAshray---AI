@@ -53,6 +53,7 @@
         </div>
       </header>
 
+      <!-- HOMEPAGE -->
       <section class="homepage" id="homepage">
         <div class="hero">
           <div class="hero-tag">✦ YOUR INTELLIGENT WORLD</div>
@@ -130,8 +131,8 @@
             <div class="feature-icon">🎨</div>
             <div class="feature-number">08</div>
             <h3>Pixel Studio</h3>
-            <p>Turn your imagination into AI-generated images and artwork.</p>
-            <span class="feature-action">Create images ↗</span>
+            <p>Create images or edit your own photos with AI.</p>
+            <span class="feature-action">Open Pixel Studio ↗</span>
           </button>
 
         </div>
@@ -143,6 +144,7 @@
         </footer>
       </section>
 
+      <!-- CHAT PAGE -->
       <section class="chat-page hidden" id="chatPage">
 
         <div class="chat-heading">
@@ -189,7 +191,7 @@
           <button class="back-btn" id="pixelBackBtn">← Home</button>
           <div>
             <h2>🎨 Pixel Studio</h2>
-            <p>Imagine it. Describe it. Create it.</p>
+            <p>Create images or transform your own photos.</p>
           </div>
         </div>
 
@@ -197,46 +199,140 @@
 
           <div class="pixel-intro">
             <div class="pixel-big-icon">✦</div>
-            <h2>Bring your imagination to life.</h2>
-            <p>Describe any image you want AI to create.</p>
+            <h2>Your imagination, brought to life.</h2>
+            <p>Create something new or edit a photo you already have.</p>
           </div>
 
-          <form id="pixelForm" class="pixel-form">
+          <!-- MODE TABS -->
+          <div class="pixel-tabs">
+            <button type="button" class="pixel-tab active" id="createTab">
+              ✨ Create Image
+            </button>
+            <button type="button" class="pixel-tab" id="editTab">
+              🖼️ Edit My Photo
+            </button>
+          </div>
 
-            <label for="imagePrompt">Describe your image</label>
+          <!-- CREATE IMAGE -->
+          <div id="createPanel" class="pixel-panel">
 
-            <textarea
-              id="imagePrompt"
-              placeholder="Example: A futuristic city floating above the clouds at sunset, cinematic lighting, ultra-detailed..."
-              rows="5"
-              maxlength="1800"
-              required
-            ></textarea>
+            <form id="pixelForm" class="pixel-form">
+              <label for="imagePrompt">Describe your image</label>
 
-            <div class="pixel-form-bottom">
-              <span id="promptCount">0 / 1800</span>
-              <button type="submit" id="generateImageBtn">
-                ✨ Generate Image
+              <textarea
+                id="imagePrompt"
+                placeholder="Example: A futuristic city floating above the clouds at sunset, cinematic lighting, ultra-detailed..."
+                rows="5"
+                maxlength="1800"
+                required
+              ></textarea>
+
+              <div class="pixel-form-bottom">
+                <span id="promptCount">0 / 1800</span>
+                <button type="submit" id="generateImageBtn">
+                  ✨ Generate Image
+                </button>
+              </div>
+            </form>
+
+            <div id="pixelStatus" class="pixel-status" aria-live="polite">
+              Your creations will appear here.
+            </div>
+
+            <div id="pixelResult" class="pixel-result hidden">
+              <img id="generatedImage" alt="AI generated artwork">
+              <a
+                id="downloadImageBtn"
+                class="pixel-download"
+                download="geogenius-creation.png"
+              >
+                ↓ Download Image
+              </a>
+            </div>
+
+          </div>
+
+          <!-- EDIT PHOTO -->
+          <div id="editPanel" class="pixel-panel hidden">
+
+            <div class="edit-upload-area" id="editUploadArea">
+              <div class="edit-upload-icon">📸</div>
+              <h3>Upload your photo</h3>
+              <p>Choose a PNG, JPG or WebP image (maximum 8 MB).</p>
+
+              <label for="editPhotoInput" class="edit-upload-button">
+                ↑ Choose Photo
+              </label>
+
+              <input
+                type="file"
+                id="editPhotoInput"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+              >
+            </div>
+
+            <div id="editPhotoPreviewArea" class="edit-photo-preview hidden">
+              <img id="editPhotoPreview" alt="Your uploaded photo">
+
+              <button
+                type="button"
+                id="removeEditPhotoBtn"
+                class="remove-photo-button"
+              >
+                ✕ Remove Photo
               </button>
             </div>
 
-          </form>
+            <form id="editPhotoForm" class="pixel-form">
 
-          <div id="pixelStatus" class="pixel-status" aria-live="polite">
-            Your creations will appear here.
-          </div>
+              <label for="editPrompt">How would you like to edit your photo?</label>
 
-          <div id="pixelResult" class="pixel-result hidden">
-            <img id="generatedImage" alt="AI generated artwork">
-            <a id="downloadImageBtn" class="pixel-download" download="geogenius-creation.jpg">
-              ↓ Download Image
-            </a>
+              <textarea
+                id="editPrompt"
+                placeholder="Example: Add a beautiful sunset in the background. Keep the person looking natural..."
+                rows="4"
+                maxlength="1800"
+                required
+              ></textarea>
+
+              <div class="pixel-form-bottom">
+                <span id="editPromptCount">0 / 1800</span>
+
+                <button type="submit" id="editPhotoBtn" disabled>
+                  ✨ Edit My Photo
+                </button>
+              </div>
+
+            </form>
+
+            <div id="editPhotoStatus" class="pixel-status" aria-live="polite">
+              Upload a photo and describe the changes you want.
+            </div>
+
+            <div id="editedPhotoResult" class="pixel-result hidden">
+              <h3>Your edited photo</h3>
+
+              <img
+                id="editedPhoto"
+                alt="Your AI edited photo"
+              >
+
+              <a
+                id="downloadEditedPhotoBtn"
+                class="pixel-download"
+                download="geogenius-edited-photo.png"
+              >
+                ↓ Download Edited Photo
+              </a>
+            </div>
+
           </div>
 
         </div>
 
         <p class="chat-disclaimer">
-          AI-generated images may not always match your description exactly.
+          AI-generated results may differ from your original photo. Only upload photos you have permission to use.
         </p>
 
       </section>
