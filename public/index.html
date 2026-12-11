@@ -20,9 +20,7 @@
         </div>
       </div>
 
-      <button class="new-chat-btn" id="newChatBtn">
-        + New Chat
-      </button>
+      <button class="new-chat-btn" id="newChatBtn">+ New Chat</button>
 
       <div class="sidebar-label">YOUR WORKSPACE</div>
       <button class="sidebar-link active" id="homeBtn">
@@ -136,6 +134,7 @@
       </section>
 
       <section class="chat-page hidden" id="chatPage">
+
         <div class="chat-heading">
           <button class="back-btn" id="backBtn">← Home</button>
           <div>
@@ -152,6 +151,13 @@
           </div>
         </div>
 
+        <!-- Voice playback controls -->
+        <div class="voice-controls" id="voiceControls" style="display: none;">
+          <button type="button" id="pauseVoiceBtn">⏸ Pause</button>
+          <button type="button" id="resumeVoiceBtn">▶ Resume</button>
+          <button type="button" id="stopVoiceBtn">⏹ Stop</button>
+        </div>
+
         <form class="chat-composer" id="chatForm">
           <textarea
             id="messageInput"
@@ -164,6 +170,7 @@
         <p class="chat-disclaimer">
           GeoGenius AI can make mistakes. Verify important information.
         </p>
+
       </section>
 
     </main>
