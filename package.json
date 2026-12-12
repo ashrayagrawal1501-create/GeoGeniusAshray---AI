@@ -1,8 +1,8 @@
 
 {
-  "name": "geogenius-ai",
-  "version": "3.0.0",
-  "description": "GeoGenius AI - An all-in-one intelligent AI platform",
+  "name": "askspace-ai",
+  "version": "1.0.0",
+  "description": "AskSpace AI - Your personal AI assistant",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
