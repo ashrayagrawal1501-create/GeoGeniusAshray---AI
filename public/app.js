@@ -287,11 +287,16 @@ fileInput.addEventListener("change", () => {
 
 // TEXTAREA
 
-messageInput.addEventListener("input", () => {
-  messageInput.style.height = "auto";
-
-  messageInput.style.height =
-    Math.min(messageInput.scrollHeight, 150) + "px";
+// ENTER TO SEND
+messageInput.addEventListener("keydown", event => {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing
+  ) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
 });
 
 // SEND MESSAGE
