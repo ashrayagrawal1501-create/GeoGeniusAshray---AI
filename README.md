@@ -1,48 +1,51 @@
-
 # GeoGenius AI
 
-Your intelligent AI assistant for answers, research and discovery.
+GeoGenius AI is a web-based AI assistant powered by Google's Gemini API and Tavily web search.
 
-## Features
-- AI-powered conversations
-- Automatic web research
-- Source links and citations
-- Educational assistance
-- Image and PDF uploads
-- Chat history
-- Responsive website design
+## Project structure
 
-## Technologies
-- HTML
-- CSS
-- JavaScript
-- Node.js
-- Express.js
-- Google Gemini API
-- Tavily Search API
+```text
+geogenius-ai/
+├── public/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── server.js
+├── package.json
+├── .gitignore
+└── README.md
+```
 
-## Environment Variables
+## Render environment variables
 
-GOOGLE_API_KEY=your_google_api_key
-TAVILY_API_KEY=your_tavily_api_key
-GEMINI_MODEL=your_supported_model
+Set these in Render → your service → Environment:
 
-## Run Locally
+- `GOOGLE_API_KEY` — your Google AI Studio API key
+- `TAVILY_API_KEY` — your Tavily API key
+- `GEMINI_MODEL` — `gemini-3.8-flash`
+- `BACKUP_MODEL` — `gemini-3.5-flash-lite`
 
-1. Install Node.js.
-2. Run npm install.
-3. Configure your environment variables.
-4. Run npm start.
-5. Open http://localhost:3000
+Never commit API keys or your `.env` file to GitHub.
 
-## Project Structure
+## Google sign-in setup (Firebase)
 
-public/
-  index.html
-  style.css
-  app.js
+Google sign-in is optional until Firebase is configured.
 
-server.js
-package.json
-README.md
-.gitignore
+1. Open Firebase Console and create a Firebase project.
+2. Add a Web App to the project.
+3. In Authentication → Sign-in method, enable Google.
+4. In Authentication → Settings → Authorized domains, add your Render hostname (for example `geogenius-uolb.onrender.com`).
+5. Copy the Firebase web app config into the `firebaseConfig` object near the top of `public/app.js`.
+6. Commit and deploy.
+
+The app uses Firebase Authentication's Google popup. It does not collect Google passwords.
+
+## Deploy
+
+Render settings:
+
+- Runtime: Node
+- Build command: `npm install`
+- Start command: `npm start`
+
+The app stores chat history in the current browser's local storage, separated by Firebase user ID when signed in. It does not yet sync history between devices.
