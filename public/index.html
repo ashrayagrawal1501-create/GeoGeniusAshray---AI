@@ -4,111 +4,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10131a">
-  <meta name="description" content="GeoGenius AI — Explore, learn and discover anything.">
+  <meta name="theme-color" content="#080d1b">
   <title>GeoGenius AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="app-shell">
+
+  <div class="app-container">
 
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <span class="brand-icon">✳</span>
-        <span>GeoGenius <strong>AI</strong></span>
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">G</div>
+          <span>GeoGenius AI</span>
+        </div>
+        <button class="icon-button" id="menuBtn" title="Close sidebar">☰</button>
       </div>
 
       <button class="new-chat-btn" id="newChatBtn">
         <span>＋</span> New chat
       </button>
 
-      <div class="sidebar-section">
-        <p class="sidebar-label">MENU</p>
-        <button class="sidebar-link active" id="homeBtn">⌂ &nbsp; Home</button>
-        <button class="sidebar-link" id="historyBtn">◷ &nbsp; Chat history</button>
-      </div>
+      <nav class="sidebar-nav">
+        <button id="homeBtn" class="nav-item">
+          <span>⌂</span> Home
+        </button>
+        <button id="historyBtn" class="nav-item">
+          <span>◷</span> Chat history
+        </button>
+      </nav>
 
-      <div class="sidebar-section recent-section">
-        <p class="sidebar-label">RECENT CONVERSATIONS</p>
-        <div id="chatHistory" class="chat-history"></div>
+      <div class="history-section">
+        <p class="sidebar-label">RECENT CHATS</p>
+        <div id="chatHistory"></div>
       </div>
 
       <div class="sidebar-bottom">
-        <div class="profile-avatar">G</div>
-        <div class="profile-info">
-          <strong>Personal Workspace</strong>
-          <span>GeoGenius AI</span>
+        <div class="profile" id="profileSection">
+          <div class="profile-avatar">G</div>
+          <div class="profile-info">
+            <strong>Guest</strong>
+            <span>GeoGenius account</span>
+          </div>
         </div>
-        <span class="profile-menu">⋯</span>
       </div>
     </aside>
 
     <main class="main-content">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-          <div class="topbar-brand">GeoGenius <strong>AI</strong></div>
-        </div>
 
-        <div class="topbar-right">
-          <span class="status-indicator"></span>
-          <span>Online</span>
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenuBtn">☰</button>
+        <div class="topbar-brand">GeoGenius AI</div>
+        <div class="online-status">
+          <span class="status-dot"></span>
+          Online
         </div>
       </header>
 
-      <section class="workspace" id="workspace">
+      <section class="chat-area">
 
         <div class="welcome-screen" id="welcomeScreen">
-          <div class="welcome-symbol">✳</div>
-
-          <p class="welcome-tag">WELCOME TO GEOGENIUS</p>
-
-          <h1>Where curiosity<br>meets <span>intelligence.</span></h1>
-
-          <p class="welcome-description">
-            Ask questions, explore the world, discover information
-            and understand anything — all in one place.
-          </p>
-
-          <div class="suggestion-grid">
-
-            <button class="suggestion-card" data-prompt="Explain an interesting scientific concept with examples.">
-              <span class="suggestion-icon">✧</span>
-              <strong>Learn something</strong>
-              <small>Explore new ideas and concepts</small>
-            </button>
-
-            <button class="suggestion-card" data-prompt="Help me find a place and explain its location.">
-              <span class="suggestion-icon">⌖</span>
-              <strong>Explore places</strong>
-              <small>Discover locations around the world</small>
-            </button>
-
-            <button class="suggestion-card" data-prompt="Research an interesting current topic and provide reliable sources.">
-              <span class="suggestion-icon">◎</span>
-              <strong>Research anything</strong>
-              <small>Explore information and sources</small>
-            </button>
-
-            <button class="suggestion-card" data-prompt="Help me understand a difficult school topic step by step.">
-              <span class="suggestion-icon">▤</span>
-              <strong>Study smarter</strong>
-              <small>Understand topics with examples</small>
-            </button>
-
-          </div>
+          <div class="welcome-icon">✦</div>
+          <h1>What can I help you with?</h1>
+          <p>Ask anything. Explore ideas, learn, research and discover.</p>
         </div>
 
         <div class="chat-messages" id="chatMessages"></div>
 
-        <div class="chat-input-area">
-          <form id="chatForm" class="chat-form">
+      </section>
 
-            <div class="input-tools">
-              <label for="fileInput" class="tool-button" title="Upload a file">＋</label>
-              <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
-              <span id="fileName" class="file-name"></span>
-            </div>
+      <footer class="chat-footer">
+        <form id="chatForm" class="chat-form">
+
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/*,.pdf,.txt"
+            hidden
+          >
+
+          <div id="fileName" class="file-name"></div>
+
+          <div class="input-container">
+            <button
+              type="button"
+              class="attach-button"
+              id="attachBtn"
+              title="Attach a file"
+            >＋</button>
 
             <textarea
               id="messageInput"
@@ -117,19 +100,21 @@
               required
             ></textarea>
 
-            <div class="input-bottom">
-              <span class="input-hint">Ask anything</span>
-              <button type="submit" id="sendBtn" class="send-btn" aria-label="Send message">↑</button>
-            </div>
+            <button
+              type="submit"
+              id="sendBtn"
+              class="send-button"
+              title="Send message"
+            >↑</button>
+          </div>
 
-          </form>
+        </form>
 
-          <p class="input-disclaimer">
-            GeoGenius AI can make mistakes. Verify important information.
-          </p>
-        </div>
+        <p class="input-hint">
+          GeoGenius AI can make mistakes. Verify important information.
+        </p>
+      </footer>
 
-      </section>
     </main>
   </div>
 
