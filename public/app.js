@@ -7,10 +7,12 @@ const sendBtn = document.getElementById("sendBtn");
 const newChatBtn = document.getElementById("newChatBtn");
 const homeBtn = document.getElementById("homeBtn");
 const menuBtn = document.getElementById("menuBtn");
+const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 const sidebar = document.getElementById("sidebar");
 const chatHistory = document.getElementById("chatHistory");
 const fileInput = document.getElementById("fileInput");
 const fileName = document.getElementById("fileName");
+const attachBtn = document.getElementById("attachBtn");
 
 let messages = [];
 let conversations = [];
@@ -20,9 +22,22 @@ let currentConversationId = null;
 
 const STORAGE_KEY = "askspace-conversations-v1";
 
+// WELCOME SCREEN
+
+function showWelcome() {
+  welcomeScreen.style.display = "flex";
+}
+
+function hideWelcome() {
+  welcomeScreen.style.display = "none";
+}
+
+// CHAT HISTORY
+
 function loadHistory() {
   try {
-    conversations = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    conversations =
+      JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
   } catch {
     conversations = [];
   }
@@ -31,7 +46,10 @@ function loadHistory() {
 }
 
 function saveHistory() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(conversations)
+  );
 }
 
 function renderHistory() {
@@ -39,10 +57,13 @@ function renderHistory() {
 
   conversations.slice(0, 20).forEach((chat, index) => {
     const button = document.createElement("button");
+
     button.className = "history-item";
     button.textContent = chat.title || "New conversation";
 
-    button.addEventListener("click", () => openConversation(index));
+    button.addEventListener("click", () => {
+      openConversation(index);
+    });
 
     chatHistory.appendChild(button);
   });
@@ -50,13 +71,15 @@ function renderHistory() {
 
 function openConversation(index) {
   const conversation = conversations[index];
+
   if (!conversation) return;
 
   currentConversationId = conversation.id || null;
   messages = conversation.messages || [];
 
   chatMessages.innerHTML = "";
-  welcomeScreen.classList.add("hidden");
+
+  hideWelcome();
 
   messages.forEach(message => {
     addMessage(
@@ -81,7 +104,8 @@ function saveCurrentConversation() {
     : "New conversation";
 
   const id = currentConversationId || (
-    Date.now().toString() + Math.random().toString(36).slice(2, 8)
+    Date.now().toString() +
+    Math.random().toString(36).slice(2, 8)
   );
 
   currentConversationId = id;
@@ -108,6 +132,8 @@ function saveCurrentConversation() {
   renderHistory();
 }
 
+// MESSAGE FORMATTING
+
 function escapeHTML(text) {
   return String(text).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -121,16 +147,27 @@ function escapeHTML(text) {
 function formatMessage(text) {
   let safe = escapeHTML(text);
 
-  safe = safe.replace(/```([\s\S]*?)```/g, (_, code) =>
-    `<pre><code>${code.trim()}</code></pre>`
+  safe = safe.replace(
+    /```([\s\S]*?)```/g,
+    (_, code) => `<pre><code>${code.trim()}</code></pre>`
   );
 
-  safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
-  safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(
+    /`([^`]+)`/g,
+    "<code>$1</code>"
+  );
+
+  safe = safe.replace(
+    /\*\*(.*?)\*\*/g,
+    "<strong>$1</strong>"
+  );
+
   safe = safe.replace(/\n/g, "<br>");
 
   return safe;
 }
+
+// DISPLAY MESSAGES
 
 function addMessage(role, content, sources = []) {
   const wrapper = document.createElement("div");
@@ -145,7 +182,8 @@ function addMessage(role, content, sources = []) {
 
   const sender = document.createElement("div");
   sender.className = "chat-sender";
-  sender.textContent = role === "user" ? "You" : "GeoGenius AI";
+  sender.textContent =
+    role === "user" ? "You" : "GeoGenius AI";
 
   const contentDiv = document.createElement("div");
   contentDiv.className = "message-content";
@@ -159,13 +197,16 @@ function addMessage(role, content, sources = []) {
 
     const heading = document.createElement("strong");
     heading.textContent = "Sources";
+
     sourceBox.appendChild(heading);
 
     sources.forEach(source => {
       try {
         const url = new URL(source.url);
 
-        if (!["http:", "https:"].includes(url.protocol)) return;
+        if (!["http:", "https:"].includes(url.protocol)) {
+          return;
+        }
 
         const link = document.createElement("a");
         link.href = url.href;
@@ -194,10 +235,7 @@ function addMessage(role, content, sources = []) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-function showWelcome() {
-  welcomeScreen.classList.remove("hidden");
-  chatMessages.innerHTML = "";
-}
+// NEW CHAT
 
 function newChat() {
   messages = [];
@@ -207,43 +245,65 @@ function newChat() {
   fileInput.value = "";
   fileName.textContent = "";
   messageInput.value = "";
+  messageInput.style.height = "auto";
+
+  chatMessages.innerHTML = "";
 
   showWelcome();
+
   sidebar.classList.remove("open");
+
   messageInput.focus();
 }
 
 newChatBtn.addEventListener("click", newChat);
 homeBtn.addEventListener("click", newChat);
 
-menuBtn.addEventListener("click", () => {
-  sidebar.classList.toggle("open");
-});
+// SIDEBAR MENU
 
-document.querySelectorAll(".suggestion-card").forEach(card => {
-  card.addEventListener("click", () => {
-    messageInput.value = card.dataset.prompt;
-    messageInput.focus();
-  });
+function toggleSidebar() {
+  sidebar.classList.toggle("open");
+}
+
+menuBtn.addEventListener("click", toggleSidebar);
+
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener("click", toggleSidebar);
+}
+
+// FILE ATTACHMENTS
+
+attachBtn.addEventListener("click", () => {
+  fileInput.click();
 });
 
 fileInput.addEventListener("change", () => {
   selectedFile = fileInput.files[0] || null;
-  fileName.textContent = selectedFile ? selectedFile.name : "";
+
+  fileName.textContent = selectedFile
+    ? `Attached: ${selectedFile.name}`
+    : "";
 });
+
+// TEXTAREA
 
 messageInput.addEventListener("input", () => {
   messageInput.style.height = "auto";
+
   messageInput.style.height =
     Math.min(messageInput.scrollHeight, 150) + "px";
 });
+
+// SEND MESSAGE
 
 chatForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const question = messageInput.value.trim();
 
-  if ((!question && !selectedFile) || isLoading) return;
+  if ((!question && !selectedFile) || isLoading) {
+    return;
+  }
 
   const fileForRequest = selectedFile;
 
@@ -259,10 +319,11 @@ chatForm.addEventListener("submit", async event => {
 
   messages.push({
     role: "user",
-    content: question || `Please examine this file: ${fileForRequest.name}`
+    content: question ||
+      `Please examine this file: ${fileForRequest.name}`
   });
 
-  welcomeScreen.classList.add("hidden");
+  hideWelcome();
 
   messageInput.value = "";
   messageInput.style.height = "auto";
@@ -271,7 +332,8 @@ chatForm.addEventListener("submit", async event => {
   sendBtn.disabled = true;
   sendBtn.textContent = "…";
 
-  const loadingId = "geogenius-loading-" + Date.now();
+  const loadingId =
+    "geogenius-loading-" + Date.now();
 
   const loading = document.createElement("div");
   loading.id = loadingId;
@@ -301,10 +363,8 @@ chatForm.addEventListener("submit", async event => {
   try {
     const formData = new FormData();
 
+    // Send the full conversation for follow-up questions.
     formData.append("messages", JSON.stringify(messages));
-
-    // No web-search checkbox or webSearch field.
-    // The server will decide automatically when to research.
 
     if (fileForRequest) {
       formData.append("file", fileForRequest);
@@ -318,7 +378,9 @@ chatForm.addEventListener("submit", async event => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "The server could not answer.");
+      throw new Error(
+        data.error || "The server could not answer."
+      );
     }
 
     const answer = data.answer ||
@@ -337,6 +399,7 @@ chatForm.addEventListener("submit", async event => {
     document.getElementById(loadingId)?.remove();
 
     addMessage("assistant", answer, sources);
+
     saveCurrentConversation();
 
   } catch (error) {
@@ -349,6 +412,7 @@ chatForm.addEventListener("submit", async event => {
 
   } finally {
     isLoading = false;
+
     sendBtn.disabled = false;
     sendBtn.textContent = "↑";
 
@@ -360,4 +424,7 @@ chatForm.addEventListener("submit", async event => {
   }
 });
 
+// START
+
 loadHistory();
+showWelcome();
