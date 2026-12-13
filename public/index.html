@@ -1,28 +1,38 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <title>GeoGenius AI</title>
+  <meta name="theme-color" content="#0b0b19">
+  <title>AskSpace AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="app-shell">
+
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <a class="brand" href="/" aria-label="GeoGenius AI home">
-          <span class="brand-mark">G</span>
-          <span>GeoGenius AI</span>
+        <a class="brand" href="/" aria-label="AskSpace AI home">
+          <span class="brand-mark">✦</span>
+          <span>AskSpace</span>
         </a>
-        <button class="icon-btn sidebar-close" id="closeSidebarBtn" aria-label="Close sidebar">×</button>
+        <button class="icon-btn sidebar-close" id="closeSidebarBtn"
+          aria-label="Close sidebar">×</button>
       </div>
 
-      <button class="new-chat-btn" id="newChatBtn"><span>＋</span> New chat</button>
+      <button class="new-chat-btn" id="newChatBtn">
+        <span>＋</span> New Chat
+      </button>
 
       <nav class="side-nav">
-        <button class="nav-btn active" id="homeBtn"><span>⌂</span> Home</button>
-        <button class="nav-btn" id="historyBtn"><span>◷</span> Chat history</button>
+        <button class="nav-btn active" id="homeBtn">
+          <span>⌂</span> Home
+        </button>
+        <button class="nav-btn" id="historyBtn">
+          <span>◷</span> Recent
+        </button>
       </nav>
 
       <div class="history-area">
@@ -30,13 +40,24 @@
         <div id="chatHistory" class="history-list"></div>
       </div>
 
+      <div class="sidebar-bottom">
+        <button class="nav-btn" id="settingsBtn">
+          <span>⚙</span> Settings
+        </button>
+        <button class="nav-btn" id="helpBtn">
+          <span>ⓘ</span> Help & Updates
+        </button>
+      </div>
+
       <div class="account-area">
-        <div class="account-avatar" id="accountAvatar">G</div>
+        <div class="account-avatar" id="accountAvatar">A</div>
         <div class="account-copy">
           <strong id="accountName">Guest</strong>
           <span id="accountEmail">Sign in to sync your account</span>
         </div>
-        <button class="account-menu-btn" id="accountMenuBtn" aria-label="Account options">⋯</button>
+        <button class="account-menu-btn" id="accountMenuBtn"
+          aria-label="Account options">⋯</button>
+
         <div class="account-menu hidden" id="accountMenu">
           <button id="signInBtn">Continue with Google</button>
           <button id="signOutBtn" class="hidden">Sign out</button>
@@ -44,39 +65,104 @@
       </div>
     </aside>
 
+    <!-- MAIN PANEL -->
     <main class="main-panel">
       <header class="topbar">
-        <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open sidebar">☰</button>
-        <div class="topbar-title">GeoGenius AI</div>
-        <div class="online-indicator"><span></span> Online</div>
+        <button class="icon-btn mobile-menu-btn" id="openSidebarBtn"
+          aria-label="Open sidebar">☰</button>
+
+        <div class="topbar-title">AskSpace AI</div>
+
+        <div class="online-indicator">
+          <span></span> Online
+        </div>
       </header>
 
+      <!-- CONVERSATION -->
       <section class="conversation" id="conversation">
+
+        <!-- WELCOME SCREEN -->
         <div class="welcome" id="welcomeScreen">
-          <div class="welcome-symbol">✦</div>
-          <h1>What can I help you with?</h1>
-          <p>Ask anything. Learn, research, solve problems and explore.</p>
-          <div class="creator-credit">Created by Ashray Agrawal</div>
+          <div class="welcome-symbol">
+            <div class="orb-glow"></div>
+            <span>✦</span>
+          </div>
+
+          <h1>Welcome to your space of ideas.</h1>
+
+          <p>
+            I am AskSpace. Ask me anything, learn, create,
+            research or explore your next idea.
+          </p>
+
+          <div class="creator-credit">
+            Created by Ashray Agrawal
+          </div>
+
+          <!-- SUGGESTION CARDS -->
+          <div class="suggestion-cards">
+            <button class="suggestion-card" type="button"
+              data-prompt="Explain this topic in simple words.">
+              <span class="suggestion-icon">✧</span>
+              <strong>Learn Something</strong>
+              <span>Understand difficult topics with simple explanations.</span>
+            </button>
+
+            <button class="suggestion-card" type="button"
+              data-prompt="Help me plan a trip.">
+              <span class="suggestion-icon">⌖</span>
+              <strong>Plan a Trip</strong>
+              <span>Explore places and organise your next journey.</span>
+            </button>
+
+            <button class="suggestion-card" type="button"
+              data-prompt="Help me brainstorm creative ideas.">
+              <span class="suggestion-icon">✳</span>
+              <strong>Explore Ideas</strong>
+              <span>Think creatively and discover new possibilities.</span>
+            </button>
+          </div>
         </div>
+
         <div class="messages" id="chatMessages" aria-live="polite"></div>
       </section>
 
+      <!-- MESSAGE COMPOSER -->
       <footer class="composer-wrap">
         <form id="chatForm" class="composer">
-          <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
+          <input type="file" id="fileInput"
+            accept="image/*,.pdf,.txt" hidden>
+
           <div class="attachment-preview hidden" id="fileName"></div>
-          <div class="composer-row">
-            <button type="button" class="attach-btn" id="attachBtn" aria-label="Attach file" title="Attach a file">＋</button>
-            <textarea id="messageInput" rows="1" placeholder="Message GeoGenius..." aria-label="Message GeoGenius"></textarea>
-            <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">↑</button>
+
+          <textarea id="messageInput" rows="1"
+            placeholder="Ask anything..."
+            aria-label="Message AskSpace"></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools">
+              <button type="button" class="attach-btn" id="attachBtn"
+                aria-label="Attach file" title="Attach a file">
+                ＋ <span>Files</span>
+              </button>
+            </div>
+
+            <button type="submit" class="send-btn" id="sendBtn"
+              aria-label="Send message" title="Send message">
+              ↑
+            </button>
           </div>
         </form>
-        <p class="disclaimer">GeoGenius AI can make mistakes. Verify important information.</p>
+
+        <p class="disclaimer">
+          AskSpace AI can make mistakes. Verify important information.
+        </p>
       </footer>
     </main>
   </div>
 
   <div class="mobile-scrim hidden" id="mobileScrim"></div>
+
   <script type="module" src="/app.js"></script>
 </body>
 </html>
