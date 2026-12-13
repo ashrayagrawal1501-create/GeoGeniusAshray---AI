@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10131a">
-  <meta name="description" content="AskSpace AI — Ask anything, explore everything.">
-  <title>AskSpace AI</title>
+  <meta name="description" content="GeoGenius AI — Your intelligent assistant for answers, research and discovery.">
+  <title>GeoGenius AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <span class="brand-icon">✳</span>
-        <span>AskSpace <strong>AI</strong></span>
+        <span>GeoGenius <strong>AI</strong></span>
       </div>
 
       <button class="new-chat-btn" id="newChatBtn">＋ New chat</button>
@@ -32,10 +32,10 @@
       </div>
 
       <div class="sidebar-bottom">
-        <div class="profile-avatar">A</div>
+        <div class="profile-avatar">G</div>
         <div class="profile-info">
           <strong>Personal Workspace</strong>
-          <span>AskSpace AI</span>
+          <span>GeoGenius AI</span>
         </div>
       </div>
     </aside>
@@ -43,7 +43,7 @@
     <main class="main-content">
       <header class="topbar">
         <button class="menu-btn" id="menuBtn">☰</button>
-        <div class="topbar-brand">AskSpace <strong>AI</strong></div>
+        <div class="topbar-brand">GeoGenius <strong>AI</strong></div>
         <div class="topbar-right">
           <span class="status-indicator"></span>
           <span>AI Assistant</span>
@@ -54,11 +54,11 @@
 
         <div class="welcome-screen" id="welcomeScreen">
           <div class="welcome-symbol">✳</div>
-          <p class="welcome-tag">YOUR AI ASSISTANT</p>
+          <p class="welcome-tag">YOUR INTELLIGENT ASSISTANT</p>
           <h1>What can I help you <span>discover?</span></h1>
           <p class="welcome-description">
-            Ask questions, explore places, understand the world,
-            research topics and solve problems.
+            Ask anything. Explore places, research information,
+            understand complex topics and get reliable answers.
           </p>
 
           <div class="suggestion-grid">
@@ -94,29 +94,28 @@
           <form id="chatForm" class="chat-form">
             <div class="input-tools">
               <label for="fileInput" class="tool-button" title="Upload a file">＋</label>
-              <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.txt" hidden>
+              <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
               <span id="fileName" class="file-name"></span>
             </div>
 
             <textarea
               id="messageInput"
-              placeholder="Ask AskSpace anything..."
+              placeholder="Ask GeoGenius anything..."
               rows="1"
               required
             ></textarea>
 
             <div class="input-bottom">
-              <label class="web-search-control">
-                <input type="checkbox" id="webSearchToggle" checked>
-                <span>⌕ Search the web</span>
-              </label>
+              <span class="automatic-search-label">
+                ✧ Automatic research enabled
+              </span>
 
               <button type="submit" id="sendBtn" class="send-btn">↑</button>
             </div>
           </form>
 
           <p class="input-disclaimer">
-            AskSpace AI can make mistakes. Verify important information.
+            GeoGenius AI can make mistakes. Verify important information.
           </p>
         </div>
 
