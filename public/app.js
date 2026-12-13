@@ -6,12 +6,11 @@ import {
 
 /* FIREBASE CONFIGURATION */
 const firebaseConfig = {
-  apiKey: "PASTE_FIREBASE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_FIREBASE_APP_ID"
+  apiKey: "AIzaSyA04xbLmLuxC1JR5o2KLedSx0GH6CihS0g",
+  authDomain: "askspace-ai.firebaseapp.com",
+  projectId: "askspace-ai",
+  appId: "1:832503500974:web:d4520ff4d265302fd65d3f"
 };
-
 const firebaseConfigured = !Object.values(firebaseConfig).some(value =>
   String(value).startsWith("PASTE_")
 );
