@@ -9,6 +9,43 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <!-- WELCOME / SIGN UP PAGE -->
+<section id="welcomePage" class="welcome-page">
+  <div class="welcome-card">
+    <div class="welcome-logo">🚀</div>
+    <h1>Welcome to AskSpace</h1>
+    <p>Your personal universe of learning.</p>
+
+    <div id="signupFields">
+      <input id="firstName" type="text" placeholder="First name">
+      <input id="lastName" type="text" placeholder="Last name">
+      <input id="signupEmail" type="email" placeholder="Email address">
+      <input id="signupPassword" type="password" placeholder="Create password">
+      <button id="signupBtn" class="primary-btn">Create Account →</button>
+    </div>
+
+    <div id="loginFields" class="hidden">
+      <input id="loginEmail" type="email" placeholder="Email address">
+      <input id="loginPassword" type="password" placeholder="Password">
+      <button id="loginBtn" class="primary-btn">Log In →</button>
+    </div>
+
+    <div class="welcome-divider">OR</div>
+    <button id="welcomeGoogleBtn" class="secondary-btn">
+      Continue with Google
+    </button>
+
+    <p id="welcomeMessage"></p>
+
+    <p class="welcome-switch">
+      Already registered?
+      <button id="showLoginBtn">Log in</button>
+      <button id="showSignupBtn" class="hidden">Create account</button>
+    </p>
+
+    <footer>Created by Ashray Agrawal</footer>
+  </div>
+</section>
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
