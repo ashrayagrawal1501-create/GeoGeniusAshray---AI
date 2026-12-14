@@ -194,6 +194,8 @@ $("signOutBtn")?.addEventListener("click", async () => {
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
+    $("welcomePage")?.classList.toggle("hidden", !!user);
+  document.querySelector(".app-shell")?.classList.toggle("hidden", !user);
 
   if ($("accountName")) {
     $("accountName").textContent = user?.displayName || "Guest Student";
