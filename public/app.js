@@ -4,7 +4,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/fireba
 import {
   getAuth,
   GoogleAuthProvider,
-   signInWithPopup,
+  signInWithPopup,
   signOut,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
@@ -22,7 +22,10 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// FIREBASE
+// ==========================================
+// FIREBASE CONFIGURATION
+// ==========================================
+
 const firebaseConfig = {
   apiKey: "AIzaSyA04xbLmLuxC1JR5o2KLedsXOGH6CihSOg",
   authDomain: "askspace-ai.firebaseapp.com",
@@ -35,79 +38,120 @@ const ADMIN_EMAIL = "ashray.agrawal1501@gmail.com";
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-
 const provider = new GoogleAuthProvider();
-// WELCOME PAGE AUTHENTICATION
 
-$("showLoginBtn")?.addEventListener("click", () => {
-  $("signupFields").classList.add("hidden");
-  $("loginFields").classList.remove("hidden");
-  $("showLoginBtn").classList.add("hidden");
-  $("showSignupBtn").classList.remove("hidden");
-});
-
-$("showSignupBtn")?.addEventListener("click", () => {
-  $("loginFields").classList.add("hidden");
-  $("signupFields").classList.remove("hidden");
-  $("showSignupBtn").classList.add("hidden");
-  $("showLoginBtn").classList.remove("hidden");
-});
-
-$("signupBtn")?.addEventListener("click", async () => {
-  const first = $("firstName").value.trim();
-  const last = $("lastName").value.trim();
-  const email = $("signupEmail").value.trim();
-  const password = $("signupPassword").value;
-
-  if (!first || !last || !email || password.length < 6) {
-    $("welcomeMessage").textContent =
-      "Enter your name, email and a password of at least 6 characters.";
-    return;
-  }
-
-  try {
-    const result = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(result.user, {
-      displayName: `${first} ${last}`
-    });
-    $("welcomeMessage").textContent = "Account created!";
-  } catch (error) {
-    $("welcomeMessage").textContent = error.message;
-  }
-});
-
-$("loginBtn")?.addEventListener("click", async () => {
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("loginEmail").value.trim(),
-      $("loginPassword").value
-    );
-  } catch (error) {
-    $("welcomeMessage").textContent = error.message;
-  }
-});
-
-$("welcomeGoogleBtn")?.addEventListener("click", async () => {
-  try {
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    $("welcomeMessage").textContent = error.message;
-  }
-});
+const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let notes = [];
 let chats = JSON.parse(localStorage.getItem("askspace-chats-v1") || "[]");
 let activeChat = null;
 
-const $ = id => document.getElementById(id);
+// ==========================================
+// GENERAL HELPERS
+// ==========================================
 
 function showMessage(message) {
   alert(message);
 }
 
+function showWelcomeMessage(message) {
+  if ($("welcomeMessage")) {
+    $("welcomeMessage").textContent = message;
+  }
+}
+
+// ==========================================
+// WELCOME PAGE
+// ==========================================
+
+$("showLoginBtn")?.addEventListener("click", () => {
+  $("signupFields")?.classList.add("hidden");
+  $("loginFields")?.classList.remove("hidden");
+  $("showLoginBtn")?.classList.add("hidden");
+  $("showSignupBtn")?.classList.remove("hidden");
+  showWelcomeMessage("");
+});
+
+$("showSignupBtn")?.addEventListener("click", () => {
+  $("loginFields")?.classList.add("hidden");
+  $("signupFields")?.classList.remove("hidden");
+  $("showSignupBtn")?.classList.add("hidden");
+  $("showLoginBtn")?.classList.remove("hidden");
+  showWelcomeMessage("");
+});
+
+// EMAIL SIGNUP
+
+$("signupBtn")?.addEventListener("click", async () => {
+  const first = $("firstName")?.value.trim();
+  const last = $("lastName")?.value.trim();
+  const email = $("signupEmail")?.value.trim();
+  const password = $("signupPassword")?.value;
+
+  if (!first || !last || !email || !password) {
+    showWelcomeMessage("Please fill in all fields.");
+    return;
+  }
+
+  if (password.length < 6) {
+    showWelcomeMessage("Password must have at least 6 characters.");
+    return;
+  }
+
+  try {
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await updateProfile(result.user, {
+      displayName: `${first} ${last}`
+    });
+
+    showWelcomeMessage("Account created successfully!");
+  } catch (error) {
+    showWelcomeMessage(error.message);
+  }
+});
+
+// EMAIL LOGIN
+
+$("loginBtn")?.addEventListener("click", async () => {
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+
+  if (!email || !password) {
+    showWelcomeMessage("Enter your email and password.");
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    showWelcomeMessage(error.message);
+  }
+});
+
+// GOOGLE LOGIN
+
+async function googleLogin() {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    showWelcomeMessage(error.message);
+  }
+}
+
+$("welcomeGoogleBtn")?.addEventListener("click", googleLogin);
+
+$("signInBtn")?.addEventListener("click", googleLogin);
+
+// ==========================================
 // PAGE NAVIGATION
+// ==========================================
+
 const pageNames = {
   dashboard: "Dashboard",
   notes: "Study Notes",
@@ -119,20 +163,28 @@ const pageNames = {
 };
 
 function openPage(page) {
-  if (page === "admin" && currentUser?.email !== ADMIN_EMAIL) {
+  if (!currentUser) return;
+
+  if (page === "admin" && currentUser.email !== ADMIN_EMAIL) {
     showMessage("Admin access only.");
     return;
   }
 
-  document.querySelectorAll(".page-content").forEach(el => {
-    el.classList.add("hidden");
+  document.querySelectorAll(".page-content").forEach(element => {
+    element.classList.add("hidden");
   });
 
   const target = $(page + "Page");
-  if (target) target.classList.remove("hidden");
+
+  if (target) {
+    target.classList.remove("hidden");
+  }
 
   document.querySelectorAll("[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
   });
 
   if ($("pageTitle")) {
@@ -146,17 +198,26 @@ function openPage(page) {
 
   if (page === "notes") loadNotes();
   if (page === "progress") updateProgress();
+
+  closeSidebar();
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => openPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    openPage(button.dataset.page);
+  });
 });
 
 document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => openPage(button.dataset.go));
+  button.addEventListener("click", () => {
+    openPage(button.dataset.go);
+  });
 });
 
+// ==========================================
 // SIDEBAR
+// ==========================================
+
 $("openSidebarBtn")?.addEventListener("click", () => {
   $("sidebar")?.classList.add("open");
   $("mobileScrim")?.classList.add("show");
@@ -170,17 +231,12 @@ function closeSidebar() {
 $("closeSidebarBtn")?.addEventListener("click", closeSidebar);
 $("mobileScrim")?.addEventListener("click", closeSidebar);
 
-// ACCOUNT MENU
+// ==========================================
+// ACCOUNT
+// ==========================================
+
 $("accountMenuBtn")?.addEventListener("click", () => {
   $("accountMenu")?.classList.toggle("hidden");
-});
-
-$("signInBtn")?.addEventListener("click", async () => {
-  try {
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    showMessage("Sign-in failed: " + error.message);
-  }
 });
 
 $("signOutBtn")?.addEventListener("click", async () => {
@@ -188,45 +244,62 @@ $("signOutBtn")?.addEventListener("click", async () => {
     await signOut(auth);
     $("accountMenu")?.classList.add("hidden");
   } catch (error) {
-    showMessage("Sign-out failed.");
+    showMessage("Could not sign out.");
   }
 });
 
-onAuthStateChanged(auth, user => {
+// ==========================================
+// AUTHENTICATION STATE
+// ==========================================
+
+onAuthStateChanged(auth, async user => {
   currentUser = user;
-    $("welcomePage")?.classList.toggle("hidden", !!user);
+
+  $("welcomePage")?.classList.toggle("hidden", !!user);
   document.querySelector(".app-shell")?.classList.toggle("hidden", !user);
 
+  if (!user) {
+    activeChat = null;
+    return;
+  }
+
   if ($("accountName")) {
-    $("accountName").textContent = user?.displayName || "Guest Student";
+    $("accountName").textContent =
+      user.displayName || "Student";
   }
 
   if ($("accountEmail")) {
-    $("accountEmail").textContent = user?.email || "Not signed in";
+    $("accountEmail").textContent =
+      user.email || "";
   }
 
   if ($("accountAvatar")) {
     $("accountAvatar").textContent =
-      user?.displayName?.charAt(0)?.toUpperCase() || "G";
+      user.displayName?.charAt(0)?.toUpperCase() || "S";
   }
 
-  $("signInBtn")?.classList.toggle("hidden", !!user);
-  $("signOutBtn")?.classList.toggle("hidden", !user);
+  $("signInBtn")?.classList.add("hidden");
+  $("signOutBtn")?.classList.remove("hidden");
 
   $("adminNavBtn")?.classList.toggle(
     "hidden",
-    user?.email !== ADMIN_EMAIL
+    user.email !== ADMIN_EMAIL
   );
 
-  loadNotes();
+  await loadNotes();
   renderHistory();
+  openPage("dashboard");
 });
 
-// NOTES
+// ==========================================
+// STUDY NOTES
+// ==========================================
+
 async function loadNotes() {
   if (!$("notesGrid")) return;
 
-  $("notesGrid").innerHTML = '<div class="empty-state">Loading notes...</div>';
+  $("notesGrid").innerHTML =
+    '<div class="empty-state">Loading notes...</div>';
 
   try {
     const snapshot = await getDocs(collection(db, "notes"));
@@ -259,7 +332,7 @@ function renderNotes() {
 
   if (!filtered.length) {
     grid.innerHTML =
-      '<div class="empty-state">No notes found. Check back later!</div>';
+      '<div class="empty-state">No notes available yet.</div>';
     return;
   }
 
@@ -297,11 +370,13 @@ function renderNotes() {
 $("gradeFilter")?.addEventListener("change", renderNotes);
 $("subjectFilter")?.addEventListener("change", renderNotes);
 
+// ADD NOTES
+
 $("noteForm")?.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (currentUser?.email !== ADMIN_EMAIL) {
-    showMessage("Only the administrator can upload notes.");
+    showMessage("Administrator access required.");
     return;
   }
 
@@ -333,17 +408,23 @@ $("noteForm")?.addEventListener("submit", async event => {
     });
 
     $("noteForm").reset();
-    $("adminMessage").textContent = "Notes added successfully!";
+
+    if ($("adminMessage")) {
+      $("adminMessage").textContent = "Notes added successfully!";
+    }
+
     await loadNotes();
   } catch (error) {
-    showMessage("Could not add notes. Check your connection and permissions.");
+    showMessage("Could not add notes. Check Firestore permissions.");
   }
 });
+
+// DELETE NOTES
 
 async function removeNote(id) {
   if (currentUser?.email !== ADMIN_EMAIL) return;
 
-  if (!confirm("Delete this note?")) return;
+  if (!confirm("Are you sure you want to delete this note?")) return;
 
   try {
     await deleteDoc(doc(db, "notes", id));
@@ -353,9 +434,15 @@ async function removeNote(id) {
   }
 }
 
-// CHAT
+// ==========================================
+// AI DOUBTS AND CHAT HISTORY
+// ==========================================
+
 function saveChats() {
-  localStorage.setItem("askspace-chats-v1", JSON.stringify(chats));
+  localStorage.setItem(
+    "askspace-chats-v1",
+    JSON.stringify(chats)
+  );
 }
 
 function createChat() {
@@ -366,6 +453,7 @@ function createChat() {
   };
 
   chats.unshift(activeChat);
+
   saveChats();
   renderMessages();
   renderHistory();
@@ -384,8 +472,11 @@ function renderMessages() {
 
   activeChat.messages.forEach(message => {
     const bubble = document.createElement("div");
+
     bubble.className =
-      "message " + (message.role === "user" ? "user" : "assistant");
+      "message " +
+      (message.role === "user" ? "user" : "assistant");
+
     bubble.textContent = message.content;
     area.append(bubble);
   });
@@ -401,20 +492,22 @@ function renderHistory() {
 
   chats.forEach(chat => {
     const button = document.createElement("button");
+
     button.textContent = chat.title || "New Doubt";
 
     button.addEventListener("click", () => {
       activeChat = chat;
       renderMessages();
       openPage("doubts");
-      closeSidebar();
     });
 
     area.append(button);
   });
 }
 
-async function askAI(prompt) {
+// AI REQUEST
+
+async function askAI() {
   const formData = new FormData();
 
   const messages = activeChat.messages.map(message => ({
@@ -435,9 +528,13 @@ async function askAI(prompt) {
     throw new Error(result.error || "AI request failed.");
   }
 
-  return result.answer || result.response || result.message ||
-    "I couldn't generate an answer. Please try again.";
+  return result.answer ||
+    result.response ||
+    result.message ||
+    "No answer received.";
 }
+
+// SEND MESSAGE
 
 $("chatForm")?.addEventListener("submit", async event => {
   event.preventDefault();
@@ -454,6 +551,7 @@ $("chatForm")?.addEventListener("submit", async event => {
       title: message.slice(0, 35),
       messages: []
     };
+
     chats.unshift(activeChat);
   }
 
@@ -467,6 +565,7 @@ $("chatForm")?.addEventListener("submit", async event => {
   });
 
   input.value = "";
+
   renderMessages();
   saveChats();
 
@@ -475,10 +574,12 @@ $("chatForm")?.addEventListener("submit", async event => {
   const loading = document.createElement("div");
   loading.className = "message assistant";
   loading.textContent = "Thinking...";
+
   $("chatMessages")?.append(loading);
 
   try {
-    const answer = await askAI(message);
+    const answer = await askAI();
+
     loading.remove();
 
     activeChat.messages.push({
@@ -490,14 +591,20 @@ $("chatForm")?.addEventListener("submit", async event => {
     renderMessages();
     renderHistory();
   } catch (error) {
-    loading.textContent = "Something went wrong. Please try again.";
+    loading.textContent =
+      "Something went wrong. Please try again.";
   } finally {
     if (sendButton) sendButton.disabled = false;
   }
 });
 
-// FILE ATTACHMENT
-$("attachBtn")?.addEventListener("click", () => $("fileInput")?.click());
+// ==========================================
+// FILE ATTACHMENT DISPLAY
+// ==========================================
+
+$("attachBtn")?.addEventListener("click", () => {
+  $("fileInput")?.click();
+});
 
 $("fileInput")?.addEventListener("change", event => {
   const file = event.target.files[0];
@@ -507,17 +614,22 @@ $("fileInput")?.addEventListener("change", event => {
   }
 });
 
+// ==========================================
 // QUIZZES AND FLASHCARDS
+// ==========================================
+
 async function generateMaterial(type) {
-  const area = type === "quiz" ? $("quizArea") : $("flashcardArea");
+  const area = type === "quiz"
+    ? $("quizArea")
+    : $("flashcardArea");
+
   if (!area) return;
 
   area.innerHTML = "";
 
-  const title = document.createElement("h3");
-  title.textContent = type === "quiz"
-    ? "Create a Quiz"
-    : "Create Flashcards";
+  const heading = document.createElement("h3");
+  heading.textContent =
+    type === "quiz" ? "Create a Quiz" : "Create Flashcards";
 
   const input = document.createElement("input");
   input.placeholder = "Enter a subject or chapter";
@@ -531,6 +643,7 @@ async function generateMaterial(type) {
 
   button.addEventListener("click", async () => {
     const topic = input.value.trim();
+
     if (!topic) {
       showMessage("Enter a topic first.");
       return;
@@ -545,6 +658,7 @@ async function generateMaterial(type) {
         : `Create 10 useful question-and-answer flashcards about ${topic}. Clearly separate each card.`;
 
       const formData = new FormData();
+
       formData.append("messages", JSON.stringify([
         { role: "user", content: prompt }
       ]));
@@ -556,18 +670,21 @@ async function generateMaterial(type) {
 
       const result = await response.json();
 
-      if (!response.ok) throw new Error("Generation failed.");
+      if (!response.ok) {
+        throw new Error("Generation failed.");
+      }
 
-      output.textContent = result.answer || result.response ||
-        "No content generated.";
+      output.textContent =
+        result.answer || result.response || "No content generated.";
     } catch (error) {
-      output.textContent = "Could not generate material. Please try again.";
+      output.textContent =
+        "Could not generate material. Please try again.";
     } finally {
       button.disabled = false;
     }
   });
 
-  area.append(title, input, button, output);
+  area.append(heading, input, button, output);
 }
 
 $("createQuizBtn")?.addEventListener("click", () => {
@@ -578,26 +695,51 @@ $("createFlashcardsBtn")?.addEventListener("click", () => {
   generateMaterial("flashcards");
 });
 
+// ==========================================
 // PROGRESS
+// ==========================================
+
 function updateProgress() {
-  if ($("completedNotes")) $("completedNotes").textContent = "0";
-  if ($("quizCount")) $("quizCount").textContent = "0";
-  if ($("averageScore")) $("averageScore").textContent = "—";
+  if ($("completedNotes")) {
+    $("completedNotes").textContent = "0";
+  }
+
+  if ($("quizCount")) {
+    $("quizCount").textContent = "0";
+  }
+
+  if ($("averageScore")) {
+    $("averageScore").textContent = "—";
+  }
+
   if ($("progressMessage")) {
     $("progressMessage").textContent =
       "Your learning journey starts here. Keep studying!";
   }
 }
 
+// ==========================================
 // SETTINGS AND HELP
+// ==========================================
+
 $("settingsBtn")?.addEventListener("click", () => {
   showMessage("Settings will be available in a future update.");
 });
 
 $("helpBtn")?.addEventListener("click", () => {
-  showMessage("Welcome to AskSpace! Explore notes, ask doubts and create study materials.");
+  showMessage(
+    "Welcome to AskSpace! Explore notes, ask doubts and create study materials."
+  );
 });
 
-// START
-renderHistory();
-openPage("dashboard");
+// ==========================================
+// INITIAL STARTUP
+// ==========================================
+
+if (auth.currentUser) {
+  $("welcomePage")?.classList.add("hidden");
+  document.querySelector(".app-shell")?.classList.remove("hidden");
+} else {
+  $("welcomePage")?.classList.remove("hidden");
+  document.querySelector(".app-shell")?.classList.add("hidden");
+}
