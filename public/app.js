@@ -21,7 +21,7 @@ import {
 
 // FIREBASE
 const firebaseConfig = {
-  apiKey: "AIzaSyA04xbLmLuxC1JR5o2KLedSx0GH6CihS0g",
+  apiKey: "AIzaSyA04xbLmLuxC1JR5o2KLedsXOGH6CihSOg",
   authDomain: "askspace-ai.firebaseapp.com",
   projectId: "askspace-ai",
   appId: "1:832503500974:web:d4520ff4d265302fd65d3f"
