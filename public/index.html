@@ -11,6 +11,7 @@
 </head>
 <body>
 
+<!-- WELCOME / SIGN UP -->
 <section id="welcomePage" class="welcome-page">
   <div class="welcome-card">
     <div class="welcome-logo">🚀</div>
@@ -32,6 +33,7 @@
       <input id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
       <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
       <button id="loginBtn" class="primary-btn full-btn">Log in <span>→</span></button>
+      <button id="forgotPasswordBtn" class="text-btn" type="button">Forgot password?</button>
     </div>
 
     <div class="welcome-divider"><span>OR</span></div>
@@ -49,11 +51,13 @@
   </div>
 </section>
 
+<!-- MAIN APP -->
 <div class="app-shell hidden">
 
+  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
-      <a class="brand" href="/" aria-label="AskSpace home">
+      <a class="brand" href="#" data-page-link="classes">
         <span class="brand-mark">🚀</span>
         <span>AskSpace<span class="brand-dot">.</span></span>
       </a>
@@ -64,9 +68,10 @@
       <span>＋</span> New Doubt
     </button>
 
-    <div class="nav-label">WORKSPACE</div>
+    <div class="nav-label">CLASSROOM</div>
     <nav class="side-nav">
-      <button class="nav-btn active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+      <button class="nav-btn active" data-page="classes"><span>▦</span> Classes</button>
+      <button class="nav-btn" data-page="dashboard"><span>⌂</span> Dashboard</button>
       <button class="nav-btn" data-page="notes"><span>▤</span> Notes Library</button>
       <button class="nav-btn" data-page="doubts"><span>✦</span> Ask Doubts</button>
       <button class="nav-btn" data-page="quizzes"><span>▣</span> Quizzes</button>
@@ -104,12 +109,14 @@
 
   <div class="mobile-scrim hidden" id="mobileScrim"></div>
 
+  <!-- MAIN CONTENT -->
   <main class="main-panel">
+
     <header class="topbar">
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open menu">☰</button>
         <div>
-          <div class="topbar-title" id="pageTitle">Dashboard</div>
+          <div class="topbar-title" id="pageTitle">Classes</div>
           <div class="topbar-subtitle">Your learning workspace</div>
         </div>
       </div>
@@ -118,8 +125,83 @@
 
     <section class="conversation">
 
+      <!-- CLASSES PAGE -->
+      <div class="page-content" id="classesPage">
+        <div class="page-intro">
+          <div class="eyebrow">YOUR CLASSROOM</div>
+          <h1>Your Classes <span>▦</span></h1>
+          <p>Choose a classroom to view its notes and announcements.</p>
+        </div>
+
+        <div class="classes-grid" id="classesGrid">
+
+          <article class="class-card" data-class-id="8c">
+            <div class="class-card-banner class-banner-green">
+              <div>
+                <h2>8C (2026–27)</h2>
+                <p>Aiza Shaikh</p>
+              </div>
+              <span class="class-decoration">📚</span>
+            </div>
+            <div class="class-card-space"></div>
+            <div class="class-card-footer">
+              <span class="class-avatar">A</span>
+              <button class="class-action-btn" type="button" data-open-class="8c" aria-label="Open class">↗</button>
+            </div>
+          </article>
+
+          <article class="class-card" data-class-id="7c">
+            <div class="class-card-banner class-banner-blue">
+              <div>
+                <h2>7C (2025–26)</h2>
+                <p>Aiza Shaikh</p>
+              </div>
+              <span class="class-decoration">💻</span>
+            </div>
+            <div class="class-card-space"></div>
+            <div class="class-card-footer">
+              <span class="class-avatar">A</span>
+              <button class="class-action-btn" type="button" data-open-class="7c" aria-label="Open class">↗</button>
+            </div>
+          </article>
+
+        </div>
+
+        <footer class="site-footer">AskSpace <span>·</span> Created by Ashray Agrawal</footer>
+      </div>
+
+      <!-- INDIVIDUAL CLASS STREAM -->
+      <div class="page-content hidden" id="classStreamPage">
+
+        <button class="back-btn" id="backToClassesBtn">← All classes</button>
+
+        <section class="class-stream-banner" id="classStreamBanner">
+          <div>
+            <div class="eyebrow">YOUR CLASSROOM</div>
+            <h1 id="currentClassName">8C (2026–27)</h1>
+            <p id="currentClassTeacher">Aiza Shaikh</p>
+          </div>
+          <span class="class-stream-decoration">📚</span>
+        </section>
+
+        <div class="stream-heading">
+          <div>
+            <h2>Class stream</h2>
+            <p>Announcements and updates from your classroom.</p>
+          </div>
+          <button class="primary-btn hidden" id="newAnnouncementBtn" type="button">
+            ＋ New announcement
+          </button>
+        </div>
+
+        <div id="announcementsList" class="announcements-list">
+          <div class="empty-state">No announcements yet.</div>
+        </div>
+
+      </div>
+
       <!-- DASHBOARD -->
-      <div class="page-content" id="dashboardPage">
+      <div class="page-content hidden" id="dashboardPage">
         <section class="hero-panel">
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL LEARNING UNIVERSE</div>
@@ -147,55 +229,32 @@
           <div class="feature-grid">
             <button class="feature-card" data-go="notes">
               <span class="feature-icon">📚</span>
-              <span class="feature-copy">
-                <strong>Notes Library</strong>
-                <span>Explore notes by grade, subject and chapter.</span>
-              </span>
+              <span class="feature-copy"><strong>Notes Library</strong><span>Explore notes by grade, subject and chapter.</span></span>
               <span class="card-arrow">↗</span>
             </button>
-
             <button class="feature-card" data-go="doubts">
               <span class="feature-icon">✦</span>
-              <span class="feature-copy">
-                <strong>Ask Doubts</strong>
-                <span>Get simple explanations for difficult topics.</span>
-              </span>
+              <span class="feature-copy"><strong>Ask Doubts</strong><span>Get simple explanations for difficult topics.</span></span>
               <span class="card-arrow">↗</span>
             </button>
-
             <button class="feature-card" data-go="quizzes">
               <span class="feature-icon">📝</span>
-              <span class="feature-copy">
-                <strong>Quizzes</strong>
-                <span>Test your knowledge and practise.</span>
-              </span>
+              <span class="feature-copy"><strong>Quizzes</strong><span>Test your knowledge and practise.</span></span>
               <span class="card-arrow">↗</span>
             </button>
-
             <button class="feature-card" data-go="flashcards">
               <span class="feature-icon">🗂️</span>
-              <span class="feature-copy">
-                <strong>Flashcards</strong>
-                <span>Revise important facts and definitions.</span>
-              </span>
+              <span class="feature-copy"><strong>Flashcards</strong><span>Revise important facts and definitions.</span></span>
               <span class="card-arrow">↗</span>
             </button>
-
             <button class="feature-card" data-go="progress">
               <span class="feature-icon">📈</span>
-              <span class="feature-copy">
-                <strong>My Progress</strong>
-                <span>Keep track of your learning journey.</span>
-              </span>
+              <span class="feature-copy"><strong>My Progress</strong><span>Keep track of your learning journey.</span></span>
               <span class="card-arrow">↗</span>
             </button>
-
             <button class="feature-card admin-feature hidden" data-go="admin" id="adminFeatureCard">
               <span class="feature-icon">🛠️</span>
-              <span class="feature-copy">
-                <strong>Admin Centre</strong>
-                <span>Manage your learning resources.</span>
-              </span>
+              <span class="feature-copy"><strong>Admin Centre</strong><span>Manage your learning resources.</span></span>
               <span class="card-arrow">↗</span>
             </button>
           </div>
@@ -220,7 +279,6 @@
           <h1>Notes Library <span>📚</span></h1>
           <p>Find your notes, organised for easy learning.</p>
         </div>
-
         <div class="filter-panel">
           <div class="filter-field">
             <label for="gradeFilter">Grade</label>
@@ -323,11 +381,12 @@
         <div class="page-intro">
           <div class="eyebrow">RESOURCE MANAGEMENT</div>
           <h1>Admin Centre <span>🛠️</span></h1>
-          <p>Manage the study notes available to everyone.</p>
+          <p>Manage the study notes and classroom content available to everyone.</p>
         </div>
+
         <div class="study-panel">
           <h2>Add a study note</h2>
-          <p>First upload your PDF into the GitHub public/notes folder, then add its URL here.</p>
+          <p>Upload your PDF into the GitHub public/notes folder, then add its URL here.</p>
           <form id="noteForm">
             <label for="noteTitle">Note title</label>
             <input id="noteTitle" required placeholder="e.g. Fractions">
@@ -353,6 +412,7 @@
 
     </section>
 
+    <!-- DOUBT CHAT COMPOSER -->
     <footer class="composer-wrap hidden" id="composerWrap">
       <form id="chatForm" class="composer">
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
@@ -367,6 +427,57 @@
     </footer>
 
   </main>
+</div>
+
+<!-- NEW ANNOUNCEMENT MODAL -->
+<div class="modal-overlay hidden" id="announcementModal" role="dialog" aria-modal="true" aria-labelledby="announcementModalTitle">
+  <div class="announcement-modal">
+
+    <div class="modal-header">
+      <h2 id="announcementModalTitle">Post</h2>
+      <button class="icon-btn" id="closeAnnouncementBtn" type="button" aria-label="Close">×</button>
+    </div>
+
+    <form id="announcementForm">
+      <div class="announcement-editor">
+        <div class="announcement-target" id="announcementTarget">Announce something to your class</div>
+
+        <div
+          id="announcementText"
+          class="announcement-text"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          data-placeholder="Announce something to your class..."
+        ></div>
+
+        <div class="editor-toolbar">
+          <button type="button" data-format="bold" aria-label="Bold"><strong>B</strong></button>
+          <button type="button" data-format="italic" aria-label="Italic"><em>I</em></button>
+          <button type="button" data-format="underline" aria-label="Underline"><u>U</u></button>
+          <button type="button" data-format="insertUnorderedList" aria-label="Bulleted list">☷</button>
+          <button type="button" data-format="removeFormat" aria-label="Clear formatting">Tx</button>
+        </div>
+      </div>
+
+      <div class="announcement-attachments">
+        <label class="attachment-circle" title="Attach a file">
+          📎
+          <input type="file" id="announcementFile" hidden multiple>
+        </label>
+        <button class="attachment-circle" type="button" id="announcementLinkBtn" title="Add a link">🔗</button>
+      </div>
+
+      <div id="announcementAttachmentList" class="announcement-attachment-list"></div>
+      <p id="announcementMessage" class="status-message" role="status"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="text-btn" id="cancelAnnouncementBtn">Cancel</button>
+        <button type="submit" class="primary-btn" id="postAnnouncementBtn">Post</button>
+      </div>
+    </form>
+
+  </div>
 </div>
 
 <script type="module" src="/app.js"></script>
