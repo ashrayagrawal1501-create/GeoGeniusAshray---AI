@@ -4,165 +4,273 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b19">
-  <title>AskSpace AI</title>
+  <meta name="theme-color" content="#090d1b">
+  <title>AskSpace — Your Learning Universe</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="app-shell">
+<div class="app-shell">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
-        <a class="brand" href="/" aria-label="AskSpace AI home">
-          <span class="brand-mark">✦</span>
-          <span>AskSpace</span>
-        </a>
-        <button class="icon-btn sidebar-close" id="closeSidebarBtn"
-          aria-label="Close sidebar">×</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="/">
+        <span class="brand-mark">🚀</span>
+        <span>AskSpace</span>
+      </a>
+      <button class="icon-btn sidebar-close" id="closeSidebarBtn">×</button>
+    </div>
+
+    <button class="new-chat-btn" id="newChatBtn">
+      ＋ New Doubt
+    </button>
+
+    <nav class="side-nav">
+      <button class="nav-btn active" data-page="dashboard">⌂ Dashboard</button>
+      <button class="nav-btn" data-page="notes">▤ Notes Library</button>
+      <button class="nav-btn" data-page="doubts">✦ Ask Doubts</button>
+      <button class="nav-btn" data-page="quizzes">▣ Quizzes</button>
+      <button class="nav-btn" data-page="flashcards">▤ Flashcards</button>
+      <button class="nav-btn" data-page="progress">◷ My Progress</button>
+      <button class="nav-btn" data-page="admin" id="adminNavBtn">⚙ Admin Centre</button>
+    </nav>
+
+    <div class="history-area">
+      <div class="history-heading">RECENT CHATS</div>
+      <div id="chatHistory" class="history-list"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="nav-btn" id="settingsBtn">⚙ Settings</button>
+      <button class="nav-btn" id="helpBtn">ⓘ Help & Updates</button>
+    </div>
+
+    <div class="account-area">
+      <div class="account-avatar" id="accountAvatar">A</div>
+      <div class="account-copy">
+        <strong id="accountName">Guest</strong>
+        <span id="accountEmail">Sign in to your account</span>
       </div>
-
-      <button class="new-chat-btn" id="newChatBtn">
-        <span>＋</span> New Chat
-      </button>
-
-      <nav class="side-nav">
-        <button class="nav-btn active" id="homeBtn">
-          <span>⌂</span> Home
-        </button>
-        <button class="nav-btn" id="historyBtn">
-          <span>◷</span> Recent
-        </button>
-      </nav>
-
-      <div class="history-area">
-        <div class="history-heading">RECENT CHATS</div>
-        <div id="chatHistory" class="history-list"></div>
+      <button class="account-menu-btn" id="accountMenuBtn">⋯</button>
+      <div class="account-menu hidden" id="accountMenu">
+        <button id="signInBtn">Continue with Google</button>
+        <button id="signOutBtn" class="hidden">Sign out</button>
       </div>
+    </div>
+  </aside>
 
-      <div class="sidebar-bottom">
-        <button class="nav-btn" id="settingsBtn">
-          <span>⚙</span> Settings
-        </button>
-        <button class="nav-btn" id="helpBtn">
-          <span>ⓘ</span> Help & Updates
-        </button>
-      </div>
+  <main class="main-panel">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu-btn" id="openSidebarBtn">☰</button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="online-indicator"><span></span> Learning Space</div>
+    </header>
 
-      <div class="account-area">
-        <div class="account-avatar" id="accountAvatar">A</div>
-        <div class="account-copy">
-          <strong id="accountName">Guest</strong>
-          <span id="accountEmail">Sign in to sync your account</span>
-        </div>
-        <button class="account-menu-btn" id="accountMenuBtn"
-          aria-label="Account options">⋯</button>
+    <section class="conversation" id="conversation">
 
-        <div class="account-menu hidden" id="accountMenu">
-          <button id="signInBtn">Continue with Google</button>
-          <button id="signOutBtn" class="hidden">Sign out</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- MAIN PANEL -->
-    <main class="main-panel">
-      <header class="topbar">
-        <button class="icon-btn mobile-menu-btn" id="openSidebarBtn"
-          aria-label="Open sidebar">☰</button>
-
-        <div class="topbar-title">AskSpace AI</div>
-
-        <div class="online-indicator">
-          <span></span> Online
-        </div>
-      </header>
-
-      <!-- CONVERSATION -->
-      <section class="conversation" id="conversation">
-
-        <!-- WELCOME SCREEN -->
-        <div class="welcome" id="welcomeScreen">
-          <div class="welcome-symbol">
-            <div class="orb-glow"></div>
-            <span>✦</span>
+      <div class="page-content" id="dashboardPage">
+        <div class="hero-panel">
+          <div>
+            <div class="eyebrow">YOUR PERSONAL LEARNING UNIVERSE</div>
+            <h1>Ready to explore<br><span>new knowledge?</span></h1>
+            <p>Learn, practise and grow — one chapter at a time.</p>
+            <button class="primary-btn" data-go="notes">Explore Notes →</button>
           </div>
-
-          <h1>Welcome to your space of ideas.</h1>
-
-          <p>
-            I am AskSpace. Ask me anything, learn, create,
-            research or explore your next idea.
-          </p>
-
-          <div class="creator-credit">
-            Created by Ashray Agrawal
-          </div>
-
-          <!-- SUGGESTION CARDS -->
-          <div class="suggestion-cards">
-            <button class="suggestion-card" type="button"
-              data-prompt="Explain this topic in simple words.">
-              <span class="suggestion-icon">✧</span>
-              <strong>Learn Something</strong>
-              <span>Understand difficult topics with simple explanations.</span>
-            </button>
-
-            <button class="suggestion-card" type="button"
-              data-prompt="Help me plan a trip.">
-              <span class="suggestion-icon">⌖</span>
-              <strong>Plan a Trip</strong>
-              <span>Explore places and organise your next journey.</span>
-            </button>
-
-            <button class="suggestion-card" type="button"
-              data-prompt="Help me brainstorm creative ideas.">
-              <span class="suggestion-icon">✳</span>
-              <strong>Explore Ideas</strong>
-              <span>Think creatively and discover new possibilities.</span>
-            </button>
-          </div>
+          <div class="rocket-art">🚀</div>
+          <div class="star star-one">✦</div>
+          <div class="star star-two">✧</div>
+          <div class="star star-three">·</div>
         </div>
 
+        <div class="section-heading">
+          <div><h2>Your Learning Tools</h2><p>Everything you need to study smarter.</p></div>
+        </div>
+
+        <div class="feature-grid">
+          <button class="feature-card" data-go="notes">
+            <span class="feature-icon">📚</span>
+            <strong>Notes Library</strong>
+            <span>Explore notes by grade, subject and chapter.</span>
+          </button>
+          <button class="feature-card" data-go="doubts">
+            <span class="feature-icon">✦</span>
+            <strong>Ask Doubts</strong>
+            <span>Get simple explanations for difficult topics.</span>
+          </button>
+          <button class="feature-card" data-go="quizzes">
+            <span class="feature-icon">📝</span>
+            <strong>Quizzes</strong>
+            <span>Test your knowledge and practise.</span>
+          </button>
+          <button class="feature-card" data-go="flashcards">
+            <span class="feature-icon">🗂️</span>
+            <strong>Flashcards</strong>
+            <span>Revise important facts and definitions.</span>
+          </button>
+          <button class="feature-card" data-go="progress">
+            <span class="feature-icon">📈</span>
+            <strong>My Progress</strong>
+            <span>Keep track of your learning journey.</span>
+          </button>
+          <button class="feature-card" data-go="admin">
+            <span class="feature-icon">🛠️</span>
+            <strong>Admin Centre</strong>
+            <span>Manage your learning resources.</span>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>Start Learning</h2><p>Choose a tool and begin exploring.</p></div>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="notesPage">
+        <div class="page-intro">
+          <div class="eyebrow">YOUR STUDY MATERIAL</div>
+          <h1>Notes Library 📚</h1>
+          <p>Find your notes, organised for easy learning.</p>
+        </div>
+        <div class="filter-panel">
+          <label for="gradeFilter">Grade</label>
+          <select id="gradeFilter">
+            <option value="">All Grades</option>
+            <option>Grade 6</option><option>Grade 7</option>
+            <option>Grade 8</option><option>Grade 9</option>
+            <option>Grade 10</option><option>Grade 11</option>
+            <option>Grade 12</option>
+          </select>
+          <label for="subjectFilter">Subject</label>
+          <select id="subjectFilter">
+            <option value="">All Subjects</option>
+            <option>Mathematics</option><option>Science</option>
+            <option>English</option><option>Geography</option>
+            <option>History</option><option>Computer Science</option>
+          </select>
+        </div>
+        <div class="notes-grid" id="notesGrid">
+          <div class="empty-state">Your study notes will appear here.</div>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="doubtsPage">
+        <div class="page-intro">
+          <div class="eyebrow">YOUR AI STUDY PARTNER</div>
+          <h1>Ask your doubts ✦</h1>
+          <p>Ask questions and understand topics in simple words.</p>
+        </div>
+        <div class="study-panel">
+          <label for="doubtGrade">Your grade</label>
+          <select id="doubtGrade">
+            <option>Grade 8</option><option>Grade 6</option>
+            <option>Grade 7</option><option>Grade 9</option>
+            <option>Grade 10</option><option>Grade 11</option>
+            <option>Grade 12</option>
+          </select>
+          <p>Type your doubt below to start learning.</p>
+          <button class="primary-btn" id="startDoubtBtn">Start asking →</button>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="quizzesPage">
+        <div class="page-intro">
+          <div class="eyebrow">PRACTISE AND IMPROVE</div>
+          <h1>Quizzes 📝</h1>
+          <p>Challenge yourself with questions from your study notes.</p>
+        </div>
+        <div class="study-panel">
+          <h2>Ready for a quick challenge?</h2>
+          <p>Choose a chapter from your notes to prepare a quiz.</p>
+          <button class="primary-btn" id="createQuizBtn">Create a Quiz →</button>
+          <div id="quizArea"></div>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="flashcardsPage">
+        <div class="page-intro">
+          <div class="eyebrow">SMART REVISION</div>
+          <h1>Flashcards 🗂️</h1>
+          <p>Remember concepts with quick revision cards.</p>
+        </div>
+        <div class="study-panel">
+          <h2>Revise a chapter</h2>
+          <p>Choose a chapter from your notes to create flashcards.</p>
+          <button class="primary-btn" id="createFlashcardsBtn">Create Flashcards →</button>
+          <div id="flashcardArea"></div>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="progressPage">
+        <div class="page-intro">
+          <div class="eyebrow">YOUR LEARNING JOURNEY</div>
+          <h1>My Progress 📈</h1>
+          <p>Every small step takes you forward.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><span>📚</span><strong id="completedNotes">0</strong><p>Notes completed</p></div>
+          <div class="stat-card"><span>📝</span><strong id="quizCount">0</strong><p>Quizzes attempted</p></div>
+          <div class="stat-card"><span>⭐</span><strong id="averageScore">0%</strong><p>Average score</p></div>
+        </div>
+        <div class="study-panel">
+          <h2>Your activity</h2>
+          <p id="progressMessage">Your learning progress will appear here.</p>
+        </div>
+      </div>
+
+      <div class="page-content hidden" id="adminPage">
+        <div class="page-intro">
+          <div class="eyebrow">RESOURCE MANAGEMENT</div>
+          <h1>Admin Centre 🛠️</h1>
+          <p>Manage the study notes available to everyone.</p>
+        </div>
+        <div class="study-panel">
+          <h2>Add a study note</h2>
+          <p>Enter the details of a PDF already uploaded to your GitHub notes folder.</p>
+          <form id="noteForm">
+            <label for="noteTitle">Note title</label>
+            <input id="noteTitle" required placeholder="e.g. Fractions">
+            <label for="noteGrade">Grade</label>
+            <select id="noteGrade" required>
+              <option value="">Choose grade</option>
+              <option>Grade 6</option><option>Grade 7</option>
+              <option>Grade 8</option><option>Grade 9</option>
+              <option>Grade 10</option><option>Grade 11</option>
+              <option>Grade 12</option>
+            </select>
+            <label for="noteSubject">Subject</label>
+            <input id="noteSubject" required placeholder="e.g. Mathematics">
+            <label for="noteChapter">Chapter</label>
+            <input id="noteChapter" required placeholder="e.g. Chapter 4">
+            <label for="noteUrl">PDF URL</label>
+            <input id="noteUrl" type="url" required placeholder="/notes/grade-8/fractions.pdf">
+            <button class="primary-btn" type="submit">Save Note →</button>
+            <p id="adminMessage" role="status"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- CHAT VIEW -->
+      <div class="chat-view hidden" id="chatView">
         <div class="messages" id="chatMessages" aria-live="polite"></div>
-      </section>
+      </div>
+    </section>
 
-      <!-- MESSAGE COMPOSER -->
-      <footer class="composer-wrap">
-        <form id="chatForm" class="composer">
-          <input type="file" id="fileInput"
-            accept="image/*,.pdf,.txt" hidden>
-
-          <div class="attachment-preview hidden" id="fileName"></div>
-
-          <textarea id="messageInput" rows="1"
-            placeholder="Ask anything..."
-            aria-label="Message AskSpace"></textarea>
-
-          <div class="composer-toolbar">
-            <div class="composer-tools">
-              <button type="button" class="attach-btn" id="attachBtn"
-                aria-label="Attach file" title="Attach a file">
-                ＋ <span>Files</span>
-              </button>
-            </div>
-
-            <button type="submit" class="send-btn" id="sendBtn"
-              aria-label="Send message" title="Send message">
-              ↑
-            </button>
+    <footer class="composer-wrap" id="composerWrap">
+      <form id="chatForm" class="composer">
+        <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
+        <div class="attachment-preview hidden" id="fileName"></div>
+        <textarea id="messageInput" rows="1" placeholder="Ask anything..." aria-label="Message AskSpace"></textarea>
+        <div class="composer-toolbar">
+          <div class="composer-tools">
+            <button type="button" class="attach-btn" id="attachBtn">＋ <span>Files</span></button>
           </div>
-        </form>
+          <button type="submit" class="send-btn" id="sendBtn">↑</button>
+        </div>
+      </form>
+      <p class="disclaimer">AskSpace AI can make mistakes. Verify important information.</p>
+    </footer>
+  </main>
+</div>
 
-        <p class="disclaimer">
-          AskSpace AI can make mistakes. Verify important information.
-        </p>
-      </footer>
-    </main>
-  </div>
-
-  <div class="mobile-scrim hidden" id="mobileScrim"></div>
-
-  <script type="module" src="/app.js"></script>
+<div class="mobile-scrim hidden" id="mobileScrim"></div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
