@@ -37,6 +37,64 @@ const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 
 const provider = new GoogleAuthProvider();
+// WELCOME PAGE AUTHENTICATION
+
+$("showLoginBtn")?.addEventListener("click", () => {
+  $("signupFields").classList.add("hidden");
+  $("loginFields").classList.remove("hidden");
+  $("showLoginBtn").classList.add("hidden");
+  $("showSignupBtn").classList.remove("hidden");
+});
+
+$("showSignupBtn")?.addEventListener("click", () => {
+  $("loginFields").classList.add("hidden");
+  $("signupFields").classList.remove("hidden");
+  $("showSignupBtn").classList.add("hidden");
+  $("showLoginBtn").classList.remove("hidden");
+});
+
+$("signupBtn")?.addEventListener("click", async () => {
+  const first = $("firstName").value.trim();
+  const last = $("lastName").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
+
+  if (!first || !last || !email || password.length < 6) {
+    $("welcomeMessage").textContent =
+      "Enter your name, email and a password of at least 6 characters.";
+    return;
+  }
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, {
+      displayName: `${first} ${last}`
+    });
+    $("welcomeMessage").textContent = "Account created!";
+  } catch (error) {
+    $("welcomeMessage").textContent = error.message;
+  }
+});
+
+$("loginBtn")?.addEventListener("click", async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
+    );
+  } catch (error) {
+    $("welcomeMessage").textContent = error.message;
+  }
+});
+
+$("welcomeGoogleBtn")?.addEventListener("click", async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    $("welcomeMessage").textContent = error.message;
+  }
+});
 
 let currentUser = null;
 let notes = [];
