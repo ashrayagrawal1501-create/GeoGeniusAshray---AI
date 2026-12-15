@@ -353,9 +353,18 @@ Do not pretend that current information was verified.
 
 /* CHAT API */
 
+/* CHAT API */
+
 app.post("/api/chat", upload.single("file"), async (req, res) => {
   try {
-    const messages = JSON.parse(req.body.messages || "[]");
+    const rawMessages = req.body.messages;
+
+    const messages =
+      typeof rawMessages === "string"
+        ? JSON.parse(rawMessages || "[]")
+        : Array.isArray(rawMessages)
+          ? rawMessages
+          : [];
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
@@ -389,16 +398,9 @@ app.post("/api/chat", upload.single("file"), async (req, res) => {
 
     if (needsResearch && TAVILY_API_KEY) {
       try {
-        console.log("Automatic research started.");
-
         sources = await searchWeb(
           buildSearchQuery(validMessages)
         );
-
-        console.log(
-          `Automatic research completed: ${sources.length} results.`
-        );
-
       } catch (error) {
         console.error("Research unavailable:", error.message);
         searchFailed = true;
