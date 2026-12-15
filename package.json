@@ -3,7 +3,7 @@
   "name": "askspace-ai",
   "version": "2.0.0",
   "private": true,
-  "description": "AskSpace - Student Learning Universe",
+  "description": "AskSpace - Your Personal Learning Universe",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -14,7 +14,6 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "multer": "^2.0.2",
-    "firebase-admin": "^13.5.0"
+    "multer": "^2.0.2"
   }
 }
