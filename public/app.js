@@ -1,25 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
 import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  updateProfile,
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
 import {
-  getFirestore,
-  collection,
-  getDocs,
-  addDoc,
-  deleteDoc,
-  doc,
-  serverTimestamp
+  getFirestore, collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -37,22 +23,21 @@ const provider = new GoogleAuthProvider();
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let currentGrade = localStorage.getItem("askspace-grade") || "";
 let notes = [];
 let announcements = [];
 let activeChat = null;
 let chats = [];
-let activeClassId = null;
 
 try {
-  chats = JSON.parse(localStorage.getItem("askspace-chats-v1") || "[]");
-  if (!Array.isArray(chats)) chats = [];
+  const saved = JSON.parse(localStorage.getItem("askspace-chats-v1") || "[]");
+  chats = Array.isArray(saved) ? saved : [];
 } catch {
   chats = [];
 }
 
 const pageNames = {
-  classes: "My Classes",
-  classStream: "Class Stream",
+  classes: "Choose Grade",
   dashboard: "Dashboard",
   notes: "Notes Library",
   doubts: "Ask Doubts",
@@ -62,16 +47,11 @@ const pageNames = {
   admin: "Admin Centre"
 };
 
-const classInfo = {
-  "8c": { name: "Grade 8C", teacher: "Class Teacher", year: "2026–27" },
-  "7c": { name: "Grade 7C", teacher: "Class Teacher", year: "2025–26" }
-};
-
 // HELPERS
 
 function setText(id, value) {
-  const element = $(id);
-  if (element) element.textContent = String(value ?? "");
+  const el = $(id);
+  if (el) el.textContent = String(value ?? "");
 }
 
 function showWelcomeMessage(message) {
@@ -79,15 +59,18 @@ function showWelcomeMessage(message) {
 }
 
 function isAdmin() {
-  return currentUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  return (currentUser?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
 }
 
 function saveChats() {
-  localStorage.setItem("askspace-chats-v1", JSON.stringify(chats));
+  try {
+    localStorage.setItem("askspace-chats-v1", JSON.stringify(chats));
+  } catch {}
 }
 
 function friendlyError(error) {
   const code = error?.code || "";
+
   const messages = {
     "auth/email-already-in-use": "An account already exists with this email. Please log in.",
     "auth/invalid-email": "Please enter a valid email address.",
@@ -101,21 +84,29 @@ function friendlyError(error) {
     "auth/too-many-requests": "Too many attempts. Please wait a little and try again.",
     "permission-denied": "You do not have permission to do that. Check your Firestore rules."
   };
+
   return messages[code] || error?.message || "Something went wrong. Please try again.";
 }
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+
   parsed.querySelectorAll("script,style,iframe,object,embed,form").forEach(el => el.remove());
+
   parsed.body.querySelectorAll("*").forEach(el => {
     [...el.attributes].forEach(attr => {
       const name = attr.name.toLowerCase();
       const value = attr.value.trim().toLowerCase();
-      if (name.startsWith("on") || ((name === "href" || name === "src") && value.startsWith("javascript:"))) {
+
+      if (
+        name.startsWith("on") ||
+        ((name === "href" || name === "src") && value.startsWith("javascript:"))
+      ) {
         el.removeAttribute(attr.name);
       }
     });
   });
+
   return parsed.body.innerHTML;
 }
 
@@ -125,13 +116,60 @@ function closeSidebar() {
   $("mobileScrim")?.classList.add("hidden");
 }
 
-// SIGNUP / LOGIN
+// GRADES
+
+function availableGrade(grade) {
+  return ["Grade 6", "Grade 7", "Grade 8"].includes(grade);
+}
+
+function requireGrade() {
+  if (!availableGrade(currentGrade)) {
+    openPage("classes");
+    return false;
+  }
+
+  return true;
+}
+
+function updateGradeLabels() {
+  setText("selectedGradeChip", `✦ ${currentGrade} workspace`);
+  setText("dashboardGradeText", `Your ${currentGrade} learning journey starts here.`);
+  setText("notesGradeText", `Showing study notes for ${currentGrade}.`);
+
+  if ($("gradeFilter")) {
+    $("gradeFilter").value = currentGrade;
+
+    [...$("gradeFilter").options].forEach(option => {
+      if (option.value && option.value !== currentGrade) {
+        option.disabled = true;
+      }
+    });
+  }
+
+  if ($("doubtGrade")) {
+    $("doubtGrade").value = currentGrade;
+  }
+}
+
+function selectGrade(grade) {
+  if (!availableGrade(grade)) return;
+
+  currentGrade = grade;
+  localStorage.setItem("askspace-grade", grade);
+
+  updateGradeLabels();
+  openPage("dashboard");
+  renderAnnouncements();
+}
+
+// WELCOME / AUTH
 
 $("showLoginBtn")?.addEventListener("click", () => {
   $("signupFields")?.classList.add("hidden");
   $("loginFields")?.classList.remove("hidden");
   $("showLoginBtn")?.classList.add("hidden");
   $("showSignupBtn")?.classList.remove("hidden");
+
   setText("switchText", "New to AskSpace?");
   showWelcomeMessage("");
 });
@@ -141,6 +179,7 @@ $("showSignupBtn")?.addEventListener("click", () => {
   $("signupFields")?.classList.remove("hidden");
   $("showSignupBtn")?.classList.add("hidden");
   $("showLoginBtn")?.classList.remove("hidden");
+
   setText("switchText", "Already have an account?");
   showWelcomeMessage("");
 });
@@ -152,13 +191,11 @@ $("signupBtn")?.addEventListener("click", async () => {
   const password = $("signupPassword")?.value || "";
 
   if (!first || !last || !email || !password) {
-    showWelcomeMessage("Please complete all fields.");
-    return;
+    return showWelcomeMessage("Please complete all fields.");
   }
 
   if (password.length < 6) {
-    showWelcomeMessage("Your password must have at least 6 characters.");
-    return;
+    return showWelcomeMessage("Your password must have at least 6 characters.");
   }
 
   const button = $("signupBtn");
@@ -167,10 +204,14 @@ $("signupBtn")?.addEventListener("click", async () => {
 
   try {
     const result = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(result.user, { displayName: `${first} ${last}` });
-    showWelcomeMessage("Your account has been created!");
+
+    await updateProfile(result.user, {
+      displayName: `${first} ${last}`
+    });
+
   } catch (error) {
     showWelcomeMessage(friendlyError(error));
+
   } finally {
     button.disabled = false;
     button.innerHTML = 'Create account <span>→</span>';
@@ -182,8 +223,7 @@ $("loginBtn")?.addEventListener("click", async () => {
   const password = $("loginPassword")?.value || "";
 
   if (!email || !password) {
-    showWelcomeMessage("Enter your email and password.");
-    return;
+    return showWelcomeMessage("Enter your email and password.");
   }
 
   const button = $("loginBtn");
@@ -192,8 +232,10 @@ $("loginBtn")?.addEventListener("click", async () => {
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
+
   } catch (error) {
     showWelcomeMessage(friendlyError(error));
+
   } finally {
     button.disabled = false;
     button.innerHTML = 'Log in <span>→</span>';
@@ -212,52 +254,57 @@ $("forgotPasswordBtn")?.addEventListener("click", async () => {
   try {
     await sendPasswordResetEmail(auth, email);
     showWelcomeMessage("Password reset email sent. Check your inbox.");
+
   } catch (error) {
     showWelcomeMessage(friendlyError(error));
   }
 });
 
-async function googleLogin() {
+$("welcomeGoogleBtn")?.addEventListener("click", async () => {
   try {
     await signInWithPopup(auth, provider);
   } catch (error) {
     showWelcomeMessage(friendlyError(error));
   }
-}
+});
 
-$("welcomeGoogleBtn")?.addEventListener("click", googleLogin);
-
-// AUTHENTICATION
+// AUTH STATE
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
 
   $("welcomePage")?.classList.toggle("hidden", !!user);
-  document.querySelector(".app-shell")?.classList.toggle("hidden", !user);
+  $("appShell")?.classList.toggle("hidden", !user);
 
   if (!user) {
     activeChat = null;
-    activeClassId = null;
     return;
   }
 
   setText("accountName", user.displayName || "Student");
   setText("accountEmail", user.email || "");
 
-  const avatar = $("accountAvatar");
-
-  if (avatar) {
-    avatar.textContent =
+  if ($("accountAvatar")) {
+    $("accountAvatar").textContent =
       (user.displayName || user.email || "S").charAt(0).toUpperCase();
   }
 
   $("adminNavBtn")?.classList.toggle("hidden", !isAdmin());
   $("adminFeatureCard")?.classList.toggle("hidden", !isAdmin());
-  $("signOutBtn")?.classList.remove("hidden");
+  $("newAnnouncementBtn")?.classList.toggle("hidden", !isAdmin() || !currentGrade);
 
   await Promise.all([loadNotes(), loadAnnouncements()]);
+
   renderHistory();
-  openPage("classes");
+
+  if (availableGrade(currentGrade)) {
+    updateGradeLabels();
+    openPage("dashboard");
+  } else {
+    currentGrade = "";
+    localStorage.removeItem("askspace-grade");
+    openPage("classes");
+  }
 });
 
 $("accountMenuBtn")?.addEventListener("click", () => {
@@ -273,20 +320,32 @@ $("signOutBtn")?.addEventListener("click", async () => {
   }
 });
 
-// NAVIGATION
+$("brandHome")?.addEventListener("click", event => {
+  event.preventDefault();
+  openPage("classes");
+});
+
+// PAGE ROUTING
 
 function openPage(page) {
   if (!currentUser) return;
   if (page === "admin" && !isAdmin()) return;
 
-  document.querySelectorAll(".page-content").forEach(element => {
-    element.classList.add("hidden");
+  if (
+    ["dashboard", "notes", "doubts", "quizzes", "flashcards", "progress"].includes(page) &&
+    !requireGrade()
+  ) {
+    return;
+  }
+
+  document.querySelectorAll(".page-content").forEach(el => {
+    el.classList.add("hidden");
   });
 
   $(page + "Page")?.classList.remove("hidden");
 
-  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+  document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === page);
   });
 
   setText("pageTitle", pageNames[page] || "AskSpace");
@@ -296,12 +355,17 @@ function openPage(page) {
   if (page === "notes") renderNotes();
   if (page === "doubts") renderMessages();
   if (page === "progress") updateProgress();
-  if (page === "classes") loadAnnouncements();
+
+  if (page === "dashboard") {
+    updateGradeLabels();
+    $("newAnnouncementBtn")?.classList.toggle("hidden", !isAdmin());
+    renderAnnouncements();
+  }
 
   closeSidebar();
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
   button.addEventListener("click", () => {
     openPage(button.dataset.page);
   });
@@ -313,51 +377,177 @@ document.querySelectorAll("[data-go]").forEach(button => {
   });
 });
 
-// SIDEBAR
+document.querySelectorAll("[data-grade]").forEach(card => {
+  card.addEventListener("click", () => {
+    selectGrade(card.dataset.grade);
+  });
+});
+
+$("changeGradeBtn")?.addEventListener("click", () => {
+  openPage("classes");
+});
 
 $("openSidebarBtn")?.addEventListener("click", () => {
   $("sidebar")?.classList.add("open");
   $("mobileScrim")?.classList.remove("hidden");
   $("mobileScrim")?.classList.add("show");
+});
 
-  // CLASSES AND CLASS ANNOUNCEMENTS
+$("closeSidebarBtn")?.addEventListener("click", closeSidebar);
+$("mobileScrim")?.addEventListener("click", closeSidebar);
 
-function openClass(classId) {
-  if (!currentUser) return;
+// NOTES
 
-  activeClassId = classId;
+async function loadNotes() {
+  if ($("notesGrid")) {
+    $("notesGrid").textContent = "Loading your study notes...";
+  }
 
-  const info = classInfo[classId] || {
-    name: `Class ${String(classId).toUpperCase()}`,
-    teacher: "Class Teacher",
-    year: ""
-  };
+  try {
+    const snapshot = await getDocs(collection(db, "notes"));
 
-  setText("currentClassName", info.name);
-  setText("currentClassTeacher", info.teacher);
-  setText(
-    "classStreamBanner",
-    info.year ? `${info.name} · ${info.year}` : info.name
-  );
+    notes = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-  $("newAnnouncementBtn")?.classList.toggle("hidden", !isAdmin());
+    renderNotes();
 
-  openPage("classStream");
-  renderAnnouncements();
+  } catch (error) {
+    if ($("notesGrid")) {
+      $("notesGrid").textContent =
+        `Unable to load notes: ${friendlyError(error)}`;
+    }
+  }
 }
 
-document.querySelectorAll("[data-open-class], [data-class-id]").forEach(card => {
-  card.addEventListener("click", event => {
-    if (event.target.closest("button, a")) return;
+function renderNotes() {
+  const grid = $("notesGrid");
+  if (!grid) return;
 
-    const id = card.dataset.openClass || card.dataset.classId;
-    if (id) openClass(id);
+  if (!currentGrade) {
+    grid.textContent = "Choose a grade first.";
+    return;
+  }
+
+  const selectedSubject = $("subjectFilter")?.value || "";
+
+  const filtered = notes.filter(note =>
+    note.grade === currentGrade &&
+    (!selectedSubject || note.subject === selectedSubject)
+  );
+
+  grid.innerHTML = "";
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = `No notes have been added for ${currentGrade} yet.`;
+    grid.append(empty);
+    return;
+  }
+
+  filtered.forEach(note => {
+    const card = document.createElement("article");
+    card.className = "note-card";
+
+    const title = document.createElement("h3");
+    title.textContent = note.title || "Untitled note";
+
+    const details = document.createElement("p");
+    details.textContent = [note.subject, note.chapter]
+      .filter(Boolean)
+      .join(" · ");
+
+    const link = document.createElement("a");
+    link.href = note.url || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open Notes →";
+
+    card.append(title, details, link);
+
+    if (isAdmin()) {
+      const remove = document.createElement("button");
+      remove.className = "secondary-btn";
+      remove.textContent = "Delete note";
+      remove.addEventListener("click", () => removeNote(note.id));
+      card.append(remove);
+    }
+
+    grid.append(card);
   });
+}
+
+$("subjectFilter")?.addEventListener("change", renderNotes);
+
+async function removeNote(id) {
+  if (!isAdmin() || !confirm("Delete this note from the library?")) return;
+
+  try {
+    await deleteDoc(doc(db, "notes", id));
+    await loadNotes();
+
+  } catch (error) {
+    alert(friendlyError(error));
+  }
+}
+
+$("noteForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!isAdmin()) {
+    return alert("Administrator access required.");
+  }
+
+  const title = $("noteTitle")?.value.trim();
+  const grade = $("noteGrade")?.value;
+  const subject = $("noteSubject")?.value.trim();
+  const chapter = $("noteChapter")?.value.trim();
+  const url = $("noteUrl")?.value.trim();
+
+  if (!title || !grade || !subject || !chapter || !url) {
+    setText("adminMessage", "Please complete all fields.");
+    return;
+  }
+
+  if (!availableGrade(grade)) {
+    setText("adminMessage", "Notes can currently be added for Grades 6, 7 and 8 only.");
+    return;
+  }
+
+  if (!url.startsWith("/notes/") && !/^https:\/\//i.test(url)) {
+    setText("adminMessage", "Use a /notes/ path or a valid HTTPS URL.");
+    return;
+  }
+
+  const button = $("noteForm").querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  try {
+    await addDoc(collection(db, "notes"), {
+      title,
+      grade,
+      subject,
+      chapter,
+      url,
+      createdBy: currentUser.email,
+      createdAt: serverTimestamp()
+    });
+
+    $("noteForm").reset();
+    setText("adminMessage", "Note added successfully!");
+    await loadNotes();
+
+  } catch (error) {
+    setText("adminMessage", `Could not save the note: ${friendlyError(error)}`);
+
+  } finally {
+    if (button) button.disabled = false;
+  }
 });
 
-$("backToClassesBtn")?.addEventListener("click", () => {
-  openPage("classes");
-});
+// GRADE ANNOUNCEMENTS
 
 async function loadAnnouncements() {
   if (!currentUser) return;
@@ -370,13 +560,11 @@ async function loadAnnouncements() {
       ...item.data()
     }));
 
-    announcements.sort((a, b) => {
-      const aTime = a.createdAt?.toMillis?.() || 0;
-      const bTime = b.createdAt?.toMillis?.() || 0;
-      return bTime - aTime;
-    });
+    announcements.sort((a, b) =>
+      (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+    );
 
-    if (activeClassId) renderAnnouncements();
+    renderAnnouncements();
 
   } catch (error) {
     const list = $("announcementsList");
@@ -394,14 +582,19 @@ function renderAnnouncements() {
 
   list.innerHTML = "";
 
+  if (!currentGrade) {
+    list.textContent = "Choose a grade to view announcements.";
+    return;
+  }
+
   const visible = announcements.filter(item =>
-    !item.classId || item.classId === activeClassId
+    item.grade === currentGrade || item.grade === "All Grades"
   );
 
   if (!visible.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "No announcements yet.";
+    empty.textContent = `No announcements for ${currentGrade} yet.`;
     list.append(empty);
     return;
   }
@@ -411,17 +604,17 @@ function renderAnnouncements() {
     card.className = "announcement-card";
 
     const heading = document.createElement("h3");
-    heading.textContent = item.title || "Class announcement";
+    heading.textContent = item.title || `${currentGrade} announcement`;
 
     const meta = document.createElement("p");
     meta.className = "announcement-meta";
 
-    const date = item.createdAt?.toDate
-      ? item.createdAt.toDate().toLocaleString()
-      : "Recently posted";
-
     meta.textContent =
-      `${item.authorName || "AskSpace Admin"} · ${date}`;
+      `${item.authorName || "AskSpace Admin"} · ${
+        item.createdAt?.toDate
+          ? item.createdAt.toDate().toLocaleString()
+          : "Recently posted"
+      }`;
 
     const body = document.createElement("div");
     body.className = "announcement-text";
@@ -449,8 +642,8 @@ function renderAnnouncements() {
         try {
           await deleteDoc(doc(db, "announcements", item.id));
 
-          announcements = announcements.filter(
-            entry => entry.id !== item.id
+          announcements = announcements.filter(entry =>
+            entry.id !== item.id
           );
 
           renderAnnouncements();
@@ -467,23 +660,11 @@ function renderAnnouncements() {
   });
 }
 
-// ANNOUNCEMENT COMPOSER
-
 function openAnnouncementModal() {
-  if (!isAdmin() || !activeClassId) return;
+  if (!isAdmin() || !currentGrade) return;
 
   $("announcementModal")?.classList.remove("hidden");
-
-  setText("announcementModalTitle", "Create announcement");
-
-  $("announcementTarget")?.replaceChildren();
-
-  const option = document.createElement("option");
-  option.value = activeClassId;
-  option.textContent =
-    classInfo[activeClassId]?.name || activeClassId;
-
-  $("announcementTarget")?.append(option);
+  setText("announcementTarget", `Announcement for ${currentGrade}`);
 
   if ($("announcementText")) {
     $("announcementText").innerHTML = "";
@@ -493,10 +674,7 @@ function openAnnouncementModal() {
     $("announcementFile").value = "";
   }
 
-  if ($("announcementAttachmentList")) {
-    $("announcementAttachmentList").textContent = "";
-  }
-
+  setText("announcementAttachmentList", "");
   setText("announcementMessage", "");
 }
 
@@ -504,30 +682,14 @@ function closeAnnouncementModal() {
   $("announcementModal")?.classList.add("hidden");
 }
 
-$("newAnnouncementBtn")?.addEventListener(
-  "click",
-  openAnnouncementModal
-);
-
-$("closeAnnouncementBtn")?.addEventListener(
-  "click",
-  closeAnnouncementModal
-);
-
-$("cancelAnnouncementBtn")?.addEventListener(
-  "click",
-  closeAnnouncementModal
-);
+$("newAnnouncementBtn")?.addEventListener("click", openAnnouncementModal);
+$("closeAnnouncementBtn")?.addEventListener("click", closeAnnouncementModal);
+$("cancelAnnouncementBtn")?.addEventListener("click", closeAnnouncementModal);
 
 document.querySelectorAll("[data-format]").forEach(button => {
   button.addEventListener("click", () => {
     $("announcementText")?.focus();
-
-    document.execCommand(
-      button.dataset.format,
-      false,
-      null
-    );
+    document.execCommand(button.dataset.format, false, null);
   });
 });
 
@@ -536,23 +698,20 @@ $("announcementLinkBtn")?.addEventListener("click", () => {
   if (!url) return;
 
   if (!/^https:\/\//i.test(url)) {
-    setText(
-      "announcementMessage",
-      "Please use a link beginning with https://"
-    );
+    setText("announcementMessage", "Please use a link beginning with https://");
     return;
   }
 
-  const label =
-    prompt("What should the link say?", "Open resource") ||
-    "Open resource";
+  const label = (
+    prompt("What should the link say?", "Open resource") || "Open resource"
+  ).replace(/[<>&"]/g, "");
 
   $("announcementText")?.focus();
 
   document.execCommand(
     "insertHTML",
     false,
-    `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">${label.replace(/[<>&"]/g, "")}</a>`
+    `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">${label}</a>`
   );
 });
 
@@ -562,244 +721,51 @@ $("announcementFile")?.addEventListener("change", event => {
   setText(
     "announcementAttachmentList",
     files.length
-      ? `Selected: ${files.map(file => file.name).join(", ")}. File uploads are not enabled yet; add a hosted link in the announcement text.`
+      ? `Selected: ${files.map(file => file.name).join(", ")}. File uploads are not enabled yet; add a hosted link instead.`
       : ""
   );
 });
 
-$("announcementForm")?.addEventListener(
-  "submit",
-  async event => {
-    event.preventDefault();
-
-    if (!isAdmin()) {
-      setText(
-        "announcementMessage",
-        "Administrator access required."
-      );
-      return;
-    }
-
-    const classId =
-      $("announcementTarget")?.value || activeClassId;
-
-    const body =
-      $("announcementText")?.innerHTML.trim() || "";
-
-    const plainText =
-      $("announcementText")?.innerText.trim() || "";
-
-    if (!plainText) {
-      setText(
-        "announcementMessage",
-        "Write your announcement first."
-      );
-      return;
-    }
-
-    const button = $("postAnnouncementBtn");
-
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Posting...";
-    }
-
-    try {
-      await addDoc(collection(db, "announcements"), {
-        classId,
-        title: classInfo[classId]?.name
-          ? `${classInfo[classId].name} announcement`
-          : "Class announcement",
-        body: safeHtml(body),
-        authorName:
-          currentUser.displayName ||
-          currentUser.email ||
-          "AskSpace Admin",
-        authorEmail: currentUser.email,
-        createdAt: serverTimestamp()
-      });
-
-      await loadAnnouncements();
-      closeAnnouncementModal();
-      renderAnnouncements();
-
-    } catch (error) {
-      setText(
-        "announcementMessage",
-        friendlyError(error)
-      );
-
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Post";
-      }
-    }
-  }
-);
-
-// NOTES LIBRARY
-
-async function loadNotes() {
-  if (!$("notesGrid")) return;
-
-  $("notesGrid").innerHTML =
-    '<div class="empty-state">Loading your study notes...</div>';
-
-  try {
-    const snapshot = await getDocs(collection(db, "notes"));
-
-    notes = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
-
-    renderNotes();
-
-  } catch (error) {
-    $("notesGrid").textContent =
-      `Unable to load notes: ${friendlyError(error)}`;
-  }
-}
-
-function renderNotes() {
-  const grid = $("notesGrid");
-  if (!grid) return;
-
-  const grade = $("gradeFilter")?.value || "";
-  const subject = $("subjectFilter")?.value || "";
-
-  const filtered = notes.filter(note =>
-    (!grade || note.grade === grade) &&
-    (!subject || note.subject === subject)
-  );
-
-  grid.innerHTML = "";
-
-  if (!filtered.length) {
-    grid.innerHTML =
-      '<div class="empty-state">No notes found for these filters.</div>';
-    return;
-  }
-
-  filtered.forEach(note => {
-    const card = document.createElement("article");
-    card.className = "note-card";
-
-    const title = document.createElement("h3");
-    title.textContent = note.title || "Untitled note";
-
-    const details = document.createElement("p");
-    details.textContent = [
-      note.grade,
-      note.subject,
-      note.chapter
-    ].filter(Boolean).join(" · ");
-
-    const link = document.createElement("a");
-    link.href = note.url || "#";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Open Notes →";
-
-    card.append(title, details, link);
-
-    if (isAdmin()) {
-      const remove = document.createElement("button");
-      remove.className = "secondary-btn";
-      remove.textContent = "Delete note";
-
-      remove.addEventListener("click", () => {
-        removeNote(note.id);
-      });
-
-      card.append(remove);
-    }
-
-    grid.append(card);
-  });
-}
-
-$("gradeFilter")?.addEventListener("change", renderNotes);
-$("subjectFilter")?.addEventListener("change", renderNotes);
-
-  // ADMIN: ADD NOTES
-
-$("noteForm")?.addEventListener("submit", async event => {
+$("announcementForm")?.addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (!isAdmin()) {
-    alert("Administrator access required.");
-    return;
+  if (!isAdmin() || !currentGrade) {
+    return setText("announcementMessage", "Administrator access required.");
   }
 
-  const title = $("noteTitle")?.value.trim();
-  const grade = $("noteGrade")?.value;
-  const subject = $("noteSubject")?.value.trim();
-  const chapter = $("noteChapter")?.value.trim();
-  const url = $("noteUrl")?.value.trim();
+  const editor = $("announcementText");
+  const body = safeHtml(editor?.innerHTML || "");
+  const plain = editor?.innerText?.trim() || "";
 
-  if (!title || !grade || !subject || !chapter || !url) {
-    setText("adminMessage", "Please complete all fields.");
-    return;
+  if (!plain) {
+    return setText("announcementMessage", "Write your announcement first.");
   }
 
-  if (
-    !url.startsWith("/notes/") &&
-    !/^https:\/\//i.test(url)
-  ) {
-    setText(
-      "adminMessage",
-      "Use a /notes/ path or a valid HTTPS URL."
-    );
-    return;
-  }
-
-  const button = $("noteForm").querySelector(
-    'button[type="submit"]'
-  );
-
-  if (button) button.disabled = true;
+  const button = $("postAnnouncementBtn");
+  button.disabled = true;
+  button.textContent = "Posting...";
 
   try {
-    await addDoc(collection(db, "notes"), {
-      title,
-      grade,
-      subject,
-      chapter,
-      url,
-      createdBy: currentUser.email,
+    await addDoc(collection(db, "announcements"), {
+      grade: currentGrade,
+      title: `${currentGrade} announcement`,
+      body,
+      authorName: currentUser.displayName || currentUser.email || "AskSpace Admin",
+      authorEmail: currentUser.email,
       createdAt: serverTimestamp()
     });
 
-    $("noteForm").reset();
-    setText("adminMessage", "Note added successfully!");
-    await loadNotes();
+    await loadAnnouncements();
+    closeAnnouncementModal();
 
   } catch (error) {
-    setText(
-      "adminMessage",
-      `Could not save the note: ${friendlyError(error)}`
-    );
+    setText("announcementMessage", friendlyError(error));
 
   } finally {
-    if (button) button.disabled = false;
+    button.disabled = false;
+    button.textContent = "Post";
   }
 });
-
-async function removeNote(id) {
-  if (!isAdmin()) return;
-
-  if (!confirm("Delete this note from the library?")) return;
-
-  try {
-    await deleteDoc(doc(db, "notes", id));
-    await loadNotes();
-
-  } catch (error) {
-    alert(friendlyError(error));
-  }
-}
 
 // DOUBT CHAT
 
@@ -807,7 +773,8 @@ function createChat() {
   activeChat = {
     id: Date.now(),
     title: "New Doubt",
-    messages: []
+    messages: [],
+    grade: currentGrade
   };
 
   chats.unshift(activeChat);
@@ -830,7 +797,11 @@ function renderHistory() {
 
   area.innerHTML = "";
 
-  if (!chats.length) {
+  const relevant = chats.filter(chat =>
+    !chat.grade || chat.grade === currentGrade
+  );
+
+  if (!relevant.length) {
     const empty = document.createElement("p");
     empty.className = "history-empty";
     empty.textContent = "Your recent doubts will appear here.";
@@ -838,7 +809,7 @@ function renderHistory() {
     return;
   }
 
-  chats.forEach(chat => {
+  relevant.forEach(chat => {
     const button = document.createElement("button");
     button.textContent = chat.title || "New Doubt";
 
@@ -864,8 +835,7 @@ function renderMessages() {
     const bubble = document.createElement("div");
 
     bubble.className =
-      "message " +
-      (message.role === "user" ? "user" : "assistant");
+      `message ${message.role === "user" ? "user" : "assistant"}`;
 
     bubble.textContent = message.content;
     area.append(bubble);
@@ -894,9 +864,7 @@ async function askAI() {
   try {
     result = JSON.parse(raw);
   } catch {
-    throw new Error(
-      "The server returned an unreadable response. Check that the latest server is running."
-    );
+    throw new Error("The server returned an unreadable response. Check the server deployment.");
   }
 
   if (!response.ok) {
@@ -918,13 +886,14 @@ $("chatForm")?.addEventListener("submit", async event => {
   const button = $("sendBtn");
   const message = input?.value.trim();
 
-  if (!message || !currentUser) return;
+  if (!message || !currentUser || !requireGrade()) return;
 
-  if (!activeChat) {
+  if (!activeChat || activeChat.grade !== currentGrade) {
     activeChat = {
       id: Date.now(),
       title: message.slice(0, 35),
-      messages: []
+      messages: [],
+      grade: currentGrade
     };
 
     chats.unshift(activeChat);
@@ -934,11 +903,9 @@ $("chatForm")?.addEventListener("submit", async event => {
     activeChat.title = message.slice(0, 35);
   }
 
-  const grade = $("doubtGrade")?.value || "Grade 8";
-
   activeChat.messages.push({
     role: "user",
-    content: `(${grade} level) ${message}`
+    content: `(${currentGrade} level) ${message}`
   });
 
   input.value = "";
@@ -969,8 +936,7 @@ $("chatForm")?.addEventListener("submit", async event => {
     renderHistory();
 
   } catch (error) {
-    loading.textContent =
-      `Something went wrong: ${friendlyError(error)}`;
+    loading.textContent = `Something went wrong: ${friendlyError(error)}`;
 
   } finally {
     if (button) button.disabled = false;
@@ -978,7 +944,7 @@ $("chatForm")?.addEventListener("submit", async event => {
   }
 });
 
-// FILE PICKER DISPLAY
+// FILE PICKER
 
 $("attachBtn")?.addEventListener("click", () => {
   $("fileInput")?.click();
@@ -988,30 +954,57 @@ $("fileInput")?.addEventListener("change", event => {
   const file = event.target.files?.[0];
 
   if ($("fileName")) {
-    $("fileName").textContent =
-      file ? `Selected: ${file.name}` : "";
+    $("fileName").textContent = file
+      ? `Selected: ${file.name}. File analysis is not enabled yet.`
+      : "";
 
     $("fileName").classList.toggle("hidden", !file);
   }
 });
 
-// QUIZ GENERATOR
+// QUIZZES AND FLASHCARDS
 
-$("createQuizBtn")?.addEventListener("click", async () => {
-  const area = $("quizArea");
+function gradeStudyContext() {
+  const gradeNotes = notes.filter(note => note.grade === currentGrade);
+
+  if (!gradeNotes.length) {
+    return `There are currently no uploaded notes for ${currentGrade}. Create general ${currentGrade} level school content.`;
+  }
+
+  return gradeNotes
+    .map(note => `${note.subject}: ${note.title} (${note.chapter})`)
+    .join("\n");
+}
+
+async function generateStudySet(kind) {
+  if (!requireGrade()) return;
+
+  const isQuiz = kind === "quiz";
+  const area = $(isQuiz ? "quizArea" : "flashcardArea");
+  const button = $(isQuiz ? "createQuizBtn" : "createFlashcardsBtn");
+
   if (!area) return;
 
-  area.textContent = "Creating your quiz...";
+  area.textContent = isQuiz
+    ? "Creating your quiz..."
+    : "Creating flashcards...";
+
+  if (button) button.disabled = true;
+
+  const instruction = isQuiz
+    ? `Create a 5-question multiple-choice quiz for ${currentGrade}. Use these uploaded note titles and chapters as topic guidance. Include four options per question and clearly mark the correct answer. Keep the level age-appropriate.\n${gradeStudyContext()}`
+    : `Create 8 useful question-and-answer flashcards for ${currentGrade}, using these uploaded note titles and chapters as topic guidance. Format each as FRONT: question and BACK: answer. Keep the level age-appropriate.\n${gradeStudyContext()}`;
 
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         messages: [{
           role: "user",
-          content:
-            "Create a short 5-question multiple-choice quiz for Grade 8 students about general school subjects. Return the questions, four options each, and the correct answer."
+          content: instruction
         }]
       })
     });
@@ -1019,67 +1012,50 @@ $("createQuizBtn")?.addEventListener("click", async () => {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Quiz generation failed.");
+      throw new Error(result.error || "Generation failed.");
     }
 
     area.textContent =
       result.answer ||
       result.response ||
       result.message ||
-      "No quiz was generated.";
+      "No content was generated.";
 
-  } catch (error) {
-    area.textContent = friendlyError(error);
-  }
-});
+    if (isQuiz) {
+      const count =
+        Number(localStorage.getItem("askspaceQuizCount") || 0) + 1;
 
-// FLASHCARD GENERATOR
-
-$("createFlashcardsBtn")?.addEventListener("click", async () => {
-  const area = $("flashcardArea");
-  if (!area) return;
-
-  area.textContent = "Creating flashcards...";
-
-  try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: [{
-          role: "user",
-          content:
-            "Create 5 useful Grade 8 study flashcards. Show each as a question followed by its answer."
-        }]
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Flashcard generation failed.");
+      localStorage.setItem("askspaceQuizCount", String(count));
+      updateProgress();
     }
 
-    area.textContent =
-      result.answer ||
-      result.response ||
-      result.message ||
-      "No flashcards were generated.";
-
   } catch (error) {
     area.textContent = friendlyError(error);
+
+  } finally {
+    if (button) button.disabled = false;
   }
+}
+
+$("createQuizBtn")?.addEventListener("click", () => {
+  generateStudySet("quiz");
 });
 
-// PROGRESS TRACKER
+$("createFlashcardsBtn")?.addEventListener("click", () => {
+  generateStudySet("flashcards");
+});
 
-async function updateProgress() {
-  const completed = localStorage.getItem("askspaceCompleted") || "0";
-  const quizCountValue = localStorage.getItem("askspaceQuizCount") || "0";
+// PROGRESS / HELP
+
+function updateProgress() {
+  const prefix = currentGrade
+    ? `askspace:${currentGrade}:`
+    : "askspace:";
+
+  setText("completedNotes", localStorage.getItem(prefix + "completed") || "0");
+  setText("quizCount", localStorage.getItem("askspaceQuizCount") || "0");
+
   const average = localStorage.getItem("askspaceAverage") || "0";
-
-  setText("completedNotes", completed);
-  setText("quizCount", quizCountValue);
   setText("averageScore", `${average}%`);
 
   setText(
@@ -1088,35 +1064,16 @@ async function updateProgress() {
   );
 }
 
-// SETTINGS AND HELP
-
 $("helpBtn")?.addEventListener("click", () => {
   alert(
-    "AskSpace Help\n\nOpen Classes to view announcements.\nOpen Notes to study.\nUse Ask Doubts to ask questions.\nUse Quizzes and Flashcards to practise."
+    "AskSpace Help\n\n1. Choose your grade.\n2. Open Notes to study.\n3. Use Ask Doubts to ask questions.\n4. Use Quizzes and Flashcards to practise.\n5. Only the administrator can add or delete notes and announcements."
   );
-});
-
-$("logoutBtn")?.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    alert(friendlyError(error));
-  }
 });
 
 // INITIAL SETUP
 
+$("welcomePage")?.classList.remove("hidden");
+$("appShell")?.classList.add("hidden");
+
 renderHistory();
 updateProgress();
-
-if ($("welcomePage")) {
-  $("welcomePage").classList.remove("hidden");
-}
-
-if ($("appShell")) {
-  $("appShell").classList.add("hidden");
-}
-});
-
-$("closeSidebarBtn")?.addEventListener("click", closeSidebar);
-$("mobileScrim")?.addEventListener("click", closeSidebar);
