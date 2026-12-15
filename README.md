@@ -1,31 +1,26 @@
+# AskSpace
 
-# 🚀 AskSpace
+A student learning workspace with grade-specific notes, AI doubt support, quizzes, flashcards and progress tracking.
 
-Your Personal Learning Universe.
+## Existing services
+- Firebase Authentication and Firestore
+- Express server with Gemini AI
+- Optional Tavily research when configured
 
-## Features
-- Student accounts and Google login
-- Grade-based learning
-- Study notes library
-- AI doubt solving
-- Quizzes and flashcards
-- Student progress tracking
-- Admin dashboard
-
-## Technology
-- HTML, CSS and JavaScript
-- Firebase Authentication
-- Cloud Firestore
-- Node.js and Express
-- Google Gemini API
-- Tavily Search API
-
-## Run locally
-
+## Local setup
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
-3. Create a `.env` file.
-4. Add your API keys.
-5. Run `npm start`.
+3. Add `GOOGLE_API_KEY` to your environment (and optionally `TAVILY_API_KEY`).
+4. Run `npm start`.
 
-Created by Ashray Agrawal.
+## Deployment
+Keep the existing Render service and GitHub repository. Add the environment variables in Render; never commit `.env` or API keys.
+
+## Notes
+- Grades 6–8 are enabled. Grades 9–12 are marked Coming Soon.
+- Notes are stored in the existing Firestore `notes` collection.
+- The quiz builder renders interactive multiple-choice questions and calculates a score in the browser.
+- Flashcards reveal answers when clicked.
+- File attachment selection in the doubt composer is a visual placeholder; this frontend version does not upload those files to the AI.
+- Quiz and flashcard generation currently uses uploaded note titles and chapter metadata as guidance, not extracted PDF text.
+- Announcement attachments are selected in the interface but require Firebase Storage integration before they can be uploaded.

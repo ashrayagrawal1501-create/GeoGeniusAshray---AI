@@ -51,6 +51,9 @@ Avoid unnecessary introductions and repetitive conclusions.
 For simple questions, give simple answers.
 For directions, explain the route in clear, numbered steps.
 For school questions, explain at an appropriate learning level.
+For equations and science word equations, use plain readable text and Unicode arrows (→).
+Do not output LaTeX commands, raw math delimiters, or escaped TeX sequences.
+For quiz-generation requests that explicitly ask for JSON, return only valid JSON with no markdown fences.
 Do not make answers unnecessarily long.
 
 RESEARCH:
@@ -353,18 +356,12 @@ Do not pretend that current information was verified.
 
 /* CHAT API */
 
-/* CHAT API */
-
 app.post("/api/chat", upload.single("file"), async (req, res) => {
   try {
     const rawMessages = req.body.messages;
-
-    const messages =
-      typeof rawMessages === "string"
-        ? JSON.parse(rawMessages || "[]")
-        : Array.isArray(rawMessages)
-          ? rawMessages
-          : [];
+    const messages = typeof rawMessages === "string"
+      ? JSON.parse(rawMessages || "[]")
+      : Array.isArray(rawMessages) ? rawMessages : [];
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
@@ -398,9 +395,16 @@ app.post("/api/chat", upload.single("file"), async (req, res) => {
 
     if (needsResearch && TAVILY_API_KEY) {
       try {
+        console.log("Automatic research started.");
+
         sources = await searchWeb(
           buildSearchQuery(validMessages)
         );
+
+        console.log(
+          `Automatic research completed: ${sources.length} results.`
+        );
+
       } catch (error) {
         console.error("Research unavailable:", error.message);
         searchFailed = true;
