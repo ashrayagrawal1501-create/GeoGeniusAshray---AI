@@ -677,7 +677,7 @@ $("noteForm")?.addEventListener("submit", async event => {
   } finally {
     if (button) button.disabled = false;
   }
-});
+})
 
 async function removeNote(id) {
   if (!isAdmin()) return;
