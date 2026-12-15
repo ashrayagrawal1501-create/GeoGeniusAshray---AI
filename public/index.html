@@ -1,63 +1,295 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080914"><meta name="description" content="AskSpace — a calmer place to learn.">
-  <title>AskSpace — Learn with clarity</title><link rel="stylesheet" href="/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080914">
+<meta name="description" content="AskSpace — a calmer place to learn.">
+<title>AskSpace — Learn with clarity</title>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
+
 <section id="welcomePage" class="auth-screen">
-  <div class="auth-aside"><a class="wordmark" href="#"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a><div class="auth-message"><span class="eyebrow">A BETTER WAY TO LEARN</span><h1>Make space<br>for <em>curiosity.</em></h1><p>One place for your notes, questions and daily progress.</p><div class="auth-orbit"><span>✦</span><i></i><b></b></div></div><div class="auth-credit">Created by Ashray Agrawal</div></div>
-  <div class="auth-main"><div class="auth-card"><div class="mobile-wordmark">✦ AskSpace<span>.</span></div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>Welcome back.</h2><p class="muted">Sign in to continue your learning journey.</p>
-    <div id="signupFields" class="auth-fields"><div class="two-fields"><input id="firstName" placeholder="First name" autocomplete="given-name"><input id="lastName" placeholder="Last name" autocomplete="family-name"></div><input id="signupEmail" type="email" placeholder="Email address" autocomplete="email"><input id="signupPassword" type="password" placeholder="Create password" autocomplete="new-password"><button id="signupBtn" class="button primary full">Create account <span>→</span></button></div>
-    <div id="loginFields" class="auth-fields hidden"><input id="loginEmail" type="email" placeholder="Email address" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button id="loginBtn" class="button primary full">Log in <span>→</span></button><button id="forgotPasswordBtn" class="link-button" type="button">Forgot password?</button></div>
-    <div class="auth-divider"><span>OR</span></div><button id="welcomeGoogleBtn" class="button secondary full" type="button"><span class="google-mark">G</span> Continue with Google</button><p id="welcomeMessage" class="status-message" role="status"></p>
-    <p class="auth-switch"><span id="switchText">Already have an account?</span> <button id="showLoginBtn" class="link-button" type="button">Log in</button><button id="showSignupBtn" class="link-button hidden" type="button">Create account</button></p>
-  </div><div class="mobile-credit">Created by Ashray Agrawal</div></div>
+  <div class="auth-aside">
+    <a class="wordmark" href="#"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a>
+    <div class="auth-message">
+      <span class="eyebrow">A BETTER WAY TO LEARN</span>
+      <h1>Make space<br>for <em>curiosity.</em></h1>
+      <p>One place for your notes, questions and daily progress.</p>
+      <div class="auth-orbit"><span>✦</span><i></i><b></b></div>
+    </div>
+    <div class="auth-credit">Created by Ashray Agrawal</div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="mobile-wordmark">✦ AskSpace<span>.</span></div>
+      <div class="eyebrow">YOUR LEARNING SPACE</div>
+      <h2>Welcome back.</h2>
+      <p class="muted">Sign in to continue your learning journey.</p>
+      <div id="signupFields" class="auth-fields">
+        <div class="two-fields">
+          <input id="firstName" placeholder="First name">
+          <input id="lastName" placeholder="Last name">
+        </div>
+        <input id="signupEmail" type="email" placeholder="Email address">
+        <input id="signupPassword" type="password" placeholder="Create password">
+        <button id="signupBtn" class="button primary full">Create account <span>→</span></button>
+      </div>
+      <div id="loginFields" class="auth-fields hidden">
+        <input id="loginEmail" type="email" placeholder="Email address">
+        <input id="loginPassword" type="password" placeholder="Password">
+        <button id="loginBtn" class="button primary full">Log in <span>→</span></button>
+        <button id="forgotPasswordBtn" class="link-button" type="button">Forgot password?</button>
+      </div>
+      <div class="auth-divider"><span>OR</span></div>
+      <button id="welcomeGoogleBtn" class="button secondary full" type="button">
+        <span class="google-mark">G</span> Continue with Google
+      </button>
+      <p id="welcomeMessage" class="status-message"></p>
+      <p class="auth-switch">
+        <span id="switchText">Already have an account?</span>
+        <button id="showLoginBtn" class="link-button" type="button">Log in</button>
+        <button id="showSignupBtn" class="link-button hidden" type="button">Create account</button>
+      </p>
+    </div>
+    <div class="mobile-credit">Created by Ashray Agrawal</div>
+  </div>
 </section>
 
 <section id="gradePage" class="grade-screen hidden">
-  <header class="grade-header"><a class="wordmark" href="#"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a><button id="gradeSignOutBtn" class="link-button" type="button">Sign out</button></header>
-  <main class="grade-main"><div class="eyebrow">YOUR LEARNING SPACE</div><h1>Choose your grade.</h1><p class="muted">Select your level to enter your classroom.</p>
+  <header class="grade-header">
+    <a class="wordmark" href="#"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a>
+    <button id="gradeSignOutBtn" class="link-button" type="button">Sign out</button>
+  </header>
+  <main class="grade-main">
+    <div class="eyebrow">YOUR LEARNING SPACE</div>
+    <h1>Choose your grade.</h1>
+    <p class="muted">Select your level to enter your classroom.</p>
     <div class="grade-grid" id="classesGrid">
       <button class="grade-card" data-grade="Grade 6"><span class="grade-index">06</span><span class="grade-name">Grade 6</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 7"><span class="grade-index">07</span><span class="grade-name">Grade 7</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 8"><span class="grade-index">08</span><span class="grade-name">Grade 8</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
-      <button class="grade-card unavailable" data-grade="Grade 9" disabled><span class="grade-index">09</span><span class="grade-name">Grade 9</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" data-grade="Grade 10" disabled><span class="grade-index">10</span><span class="grade-name">Grade 10</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" data-grade="Grade 11" disabled><span class="grade-index">11</span><span class="grade-name">Grade 11</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" data-grade="Grade 12" disabled><span class="grade-index">12</span><span class="grade-name">Grade 12</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-    </div><p class="grade-footnote">Choose a grade to continue · AskSpace</p>
+      <button class="grade-card unavailable" disabled><span class="grade-index">09</span><span class="grade-name">Grade 9</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
+      <button class="grade-card unavailable" disabled><span class="grade-index">10</span><span class="grade-name">Grade 10</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
+      <button class="grade-card unavailable" disabled><span class="grade-index">11</span><span class="grade-name">Grade 11</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
+      <button class="grade-card unavailable" disabled><span class="grade-index">12</span><span class="grade-name">Grade 12</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
+    </div>
+    <p class="grade-footnote">Choose a grade to continue · AskSpace</p>
   </main>
 </section>
 
 <div class="app-shell hidden" id="appShell">
-  <aside class="sidebar" id="sidebar"><div class="sidebar-head"><a class="wordmark" href="#" id="brandHome"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a><button class="icon-button sidebar-close" id="closeSidebarBtn" aria-label="Close menu">×</button></div>
-    <button class="new-chat-btn" id="newChatBtn">＋ <span>New doubt</span></button><div class="nav-label">WORKSPACE</div><nav class="side-nav">
-      <button class="nav-btn active" data-page="dashboard"><span>⌂</span> Overview</button><button class="nav-btn" data-page="notes"><span>▤</span> Notes library</button><button class="nav-btn" data-page="doubts"><span>✳</span> Ask doubts</button><button class="nav-btn" data-page="quizzes"><span>▣</span> Quizzes</button><button class="nav-btn" data-page="flashcards"><span>▧</span> Flashcards</button><button class="nav-btn" data-page="progress"><span>↗</span> My progress</button><button class="nav-btn hidden" data-page="admin" id="adminNavBtn"><span>⚙</span> Admin centre</button>
-    </nav><div class="history-area"><div class="nav-label">RECENT DOUBTS</div><div id="chatHistory" class="history-list"><p class="history-empty">Your recent questions will appear here.</p></div></div>
-    <div class="sidebar-bottom"><button class="nav-btn" id="changeGradeBtn"><span>▦</span> Change grade</button><button class="nav-btn" id="helpBtn"><span>ⓘ</span> Help</button></div>
-    <div class="account-area"><div class="account-avatar" id="accountAvatar">A</div><div class="account-copy"><strong id="accountName">Student</strong><span id="accountEmail">Loading...</span></div><button class="account-menu-btn" id="accountMenuBtn">···</button><div class="account-menu hidden" id="accountMenu"><button id="signOutBtn">Sign out</button></div></div>
-  </aside>
-  <div class="mobile-scrim hidden" id="mobileScrim"></div>
-  <main class="main-panel"><header class="topbar"><div class="topbar-left"><button class="icon-button mobile-menu-btn" id="openSidebarBtn" aria-label="Open menu">☰</button><div><div class="topbar-title" id="pageTitle">Overview</div><div class="topbar-subtitle" id="topbarGrade">Your learning workspace</div></div></div><div class="topbar-right"><span class="status-dot"></span><span>Learning space</span></div></header>
-    <section class="conversation" id="conversation">
-      <div class="page-content hidden" id="dashboardPage"><div class="dashboard-welcome"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Good to see you.</h1><p class="muted" id="dashboardGradeText">Your learning journey starts here.</p></div><div class="grade-pill" id="selectedGradeChip">Grade 8</div></div>
-        <section class="dashboard-hero"><div><span class="eyebrow">LEARN AT YOUR OWN PACE</span><h2>Small steps.<br><em>Big progress.</em></h2><p>Your study space is ready. Pick up where you left off.</p><button class="button primary" data-go="notes">Open notes <span>→</span></button></div><div class="hero-mark">✳</div></section>
-        <div class="section-heading"><div><div class="eyebrow">YOUR TOOLS</div><h2>What would you like to do?</h2></div></div><div class="tool-grid">
-          <button class="tool-card" data-go="notes"><span class="tool-symbol">▤</span><strong>Study notes</strong><span>Browse chapters and resources</span><b>↗</b></button><button class="tool-card" data-go="doubts"><span class="tool-symbol">✳</span><strong>Ask a doubt</strong><span>Understand a difficult concept</span><b>↗</b></button><button class="tool-card" data-go="quizzes"><span class="tool-symbol">▣</span><strong>Practice quiz</strong><span>Test what you have learned</span><b>↗</b></button><button class="tool-card" data-go="flashcards"><span class="tool-symbol">▧</span><strong>Flashcards</strong><span>Revise key ideas quickly</span><b>↗</b></button>
-        </div><section class="announcement-section"><div class="section-heading"><div><div class="eyebrow">CLASSROOM</div><h2>Announcements</h2></div><button class="button secondary hidden" id="newAnnouncementBtn" type="button">＋ New post</button></div><div id="announcementsList"><div class="empty-state">No announcements yet.</div></div></section>
-      </div>
-      <div class="page-content hidden" id="notesPage"><div class="page-heading"><div class="eyebrow">STUDY MATERIAL</div><h1>Notes library</h1><p class="muted" id="notesGradeText">Your grade's learning resources.</p></div><div class="filter-panel"><div><label for="gradeFilter">Grade</label><select id="gradeFilter"><option value="">Selected grade</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select></div><div><label for="subjectFilter">Subject</label><select id="subjectFilter"><option value="">All subjects</option><option>Mathematics</option><option>Science</option><option>English</option><option>Geography</option><option>History</option><option>Computer Science</option></select></div></div><div id="notesGrid" class="notes-grid"><div class="empty-state">Your notes will appear here.</div></div></div>
-      <div class="page-content hidden" id="doubtsPage"><div class="page-heading"><div class="eyebrow">ASKSPACE AI</div><h1>What are you curious about?</h1><p class="muted">Ask anything from your lessons. Get clear, step-by-step explanations.</p></div><div class="doubt-intro"><span class="ai-orb">✳</span><div><strong>Your study companion</strong><p>Ask a question in the message box below to get started.</p></div></div><div class="chat-view" id="chatView"><div class="messages" id="chatMessages" aria-live="polite"></div></div></div>
-      <div class="page-content hidden" id="quizzesPage"><div class="page-heading"><div class="eyebrow">PRACTICE & IMPROVE</div><h1>Build a practice quiz.</h1><p class="muted">Choose a topic and let AskSpace prepare questions for you.</p></div><div class="builder-panel"><div class="builder-grid"><div><label for="quizSubject">Subject</label><select id="quizSubject"><option value="Any subject">Any subject</option><option>Mathematics</option><option>Science</option><option>English</option><option>Geography</option><option>History</option><option>Computer Science</option></select></div><div><label for="quizTopic">Topic or chapter</label><input id="quizTopic" placeholder="e.g. Photosynthesis"></div><div><label for="quizLength">Questions</label><select id="quizLength"><option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option></select></div></div><button class="button primary" id="createQuizBtn">Generate quiz <span>→</span></button><div id="quizArea" class="generated-area"></div></div></div>
-      <div class="page-content hidden" id="flashcardsPage"><div class="page-heading"><div class="eyebrow">ACTIVE RECALL</div><h1>Revise with flashcards.</h1><p class="muted">Turn important ideas into quick revision cards.</p></div><div class="builder-panel"><div class="builder-grid"><div><label for="flashcardTopic">Topic or chapter</label><input id="flashcardTopic" placeholder="e.g. The human body"></div><div><label for="flashcardLength">Number of cards</label><select id="flashcardLength"><option value="6">6 cards</option><option value="8">8 cards</option><option value="12">12 cards</option></select></div></div><button class="button primary" id="createFlashcardsBtn">Create flashcards <span>→</span></button><div id="flashcardArea" class="generated-area"></div></div></div>
-      <div class="page-content hidden" id="progressPage"><div class="page-heading"><div class="eyebrow">YOUR JOURNEY</div><h1>Progress, at a glance.</h1><p class="muted">Every session adds up.</p></div><div class="stats-grid"><div class="stat-card"><span>Notes completed</span><strong id="completedNotes">0</strong></div><div class="stat-card"><span>Quizzes attempted</span><strong id="quizCount">0</strong></div><div class="stat-card"><span>Average score</span><strong id="averageScore">—</strong></div></div><div class="builder-panel"><h2>Keep going.</h2><p id="progressMessage" class="muted">Your activity will appear here.</p></div></div>
-      <div class="page-content hidden" id="adminPage"><div class="page-heading"><div class="eyebrow">ADMINISTRATION</div><h1>Manage learning resources.</h1><p class="muted">Add notes for each grade. Only the administrator can manage resources.</p></div><div class="builder-panel"><h2>Add a study note</h2><p class="muted">Upload your PDF to the public/notes folder in GitHub, then add its path.</p><form id="noteForm" class="admin-form"><label for="noteTitle">Note title</label><input id="noteTitle" required placeholder="e.g. Fractions"><label for="noteGrade">Grade</label><select id="noteGrade" required><option value="">Choose grade</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select><label for="noteSubject">Subject</label><input id="noteSubject" required placeholder="e.g. Mathematics"><label for="noteChapter">Chapter</label><input id="noteChapter" required placeholder="e.g. Chapter 4"><label for="noteUrl">PDF path</label><input id="noteUrl" required placeholder="/notes/grade-8/fractions.pdf"><button class="button primary" type="submit">Save note</button><p id="adminMessage" class="status-message"></p></form></div></div>
-    </section>
-    <footer class="composer-wrap hidden" id="composerWrap"><form id="chatForm" class="composer"><input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden><div id="fileName" class="attachment-preview hidden"></div><textarea id="messageInput" rows="1" placeholder="Ask your question..." aria-label="Message AskSpace"></textarea><div class="composer-toolbar"><button type="button" class="link-button" id="attachBtn">＋ Attach</button><button type="submit" class="send-button" id="sendBtn" aria-label="Send">↑</button></div></form><p class="disclaimer">AskSpace AI can make mistakes. Check important information with your notes or teacher.</p></footer>
-  </main>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <a class="wordmark" href="#" id="brandHome"><span class="brand-symbol">✦</span> AskSpace<span class="brand-period">.</span></a>
+    <button class="icon-button sidebar-close" id="closeSidebarBtn">×</button>
+  </div>
+  <button class="new-chat-btn" id="newChatBtn">＋ <span>New doubt</span></button>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="side-nav">
+    <button class="nav-btn active" data-page="dashboard"><span>⌂</span> Overview</button>
+    <button class="nav-btn" data-page="notes"><span>▤</span> Notes library</button>
+    <button class="nav-btn" data-page="doubts"><span>✳</span> Ask doubts</button>
+    <button class="nav-btn" data-page="quizzes"><span>▣</span> Quizzes</button>
+    <button class="nav-btn" data-page="flashcards"><span>▧</span> Flashcards</button>
+    <button class="nav-btn" data-page="progress"><span>↗</span> My progress</button>
+    <button class="nav-btn hidden" data-page="admin" id="adminNavBtn"><span>⚙</span> Admin centre</button>
+  </nav>
+  <div class="history-area">
+    <div class="nav-label">RECENT DOUBTS</div>
+    <div id="chatHistory" class="history-list"><p class="history-empty">Your recent questions will appear here.</p></div>
+  </div>
+  <div class="sidebar-bottom">
+    <button class="nav-btn" id="changeGradeBtn"><span>▦</span> Change grade</button>
+    <button class="nav-btn" id="helpBtn"><span>ⓘ</span> Help</button>
+  </div>
+  <div class="account-area">
+    <div class="account-avatar" id="accountAvatar">A</div>
+    <div class="account-copy"><strong id="accountName">Student</strong><span id="accountEmail">Loading...</span></div>
+    <button class="account-menu-btn" id="accountMenuBtn">···</button>
+    <div class="account-menu hidden" id="accountMenu"><button id="signOutBtn">Sign out</button></div>
+  </div>
+</aside>
+
+<div class="mobile-scrim hidden" id="mobileScrim"></div>
+<main class="main-panel">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-button mobile-menu-btn" id="openSidebarBtn">☰</button>
+    <div><div class="topbar-title" id="pageTitle">Overview</div><div class="topbar-subtitle" id="topbarGrade">Your learning workspace</div></div>
+  </div>
+  <div class="topbar-right"><span class="status-dot"></span><span>Learning space</span></div>
+</header>
+
+<section class="conversation" id="conversation">
+
+<div class="page-content hidden" id="dashboardPage">
+  <div class="dashboard-welcome">
+    <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Good to see you.</h1><p class="muted" id="dashboardGradeText">Your learning journey starts here.</p></div>
+    <div class="grade-pill" id="selectedGradeChip">Grade 8</div>
+  </div>
+  <section class="dashboard-hero">
+    <div><span class="eyebrow">LEARN AT YOUR OWN PACE</span><h2>Small steps.<br><em>Big progress.</em></h2><p>Your study space is ready. Pick up where you left off.</p><button class="button primary" data-go="notes">Open notes <span>→</span></button></div>
+    <div class="hero-mark">✳</div>
+  </section>
+  <div class="section-heading"><div><div class="eyebrow">YOUR TOOLS</div><h2>What would you like to do?</h2></div></div>
+  <div class="tool-grid">
+    <button class="tool-card" data-go="notes"><span class="tool-symbol">▤</span><strong>Study notes</strong><span>Browse chapters and resources</span><b>↗</b></button>
+    <button class="tool-card" data-go="doubts"><span class="tool-symbol">✳</span><strong>Ask a doubt</strong><span>Understand a difficult concept</span><b>↗</b></button>
+    <button class="tool-card" data-go="quizzes"><span class="tool-symbol">▣</span><strong>Practice quiz</strong><span>Test what you have learned</span><b>↗</b></button>
+    <button class="tool-card" data-go="flashcards"><span class="tool-symbol">▧</span><strong>Flashcards</strong><span>Revise key ideas quickly</span><b>↗</b></button>
+  </div>
+  <section class="announcement-section">
+    <div class="section-heading"><div><div class="eyebrow">CLASSROOM</div><h2>Announcements</h2></div><button class="button secondary hidden" id="newAnnouncementBtn" type="button">＋ New post</button></div>
+    <div id="announcementsList"><div class="empty-state">No announcements yet.</div></div>
+  </section>
 </div>
-<div class="modal-overlay hidden" id="announcementModal" role="dialog" aria-modal="true"><div class="announcement-modal"><div class="modal-header"><h2>Create announcement</h2><button class="icon-button" id="closeAnnouncementBtn" type="button">×</button></div><form id="announcementForm"><div id="announcementTarget" class="muted"></div><div id="announcementText" class="announcement-editor" contenteditable="true" data-placeholder="Write an announcement..."></div><div class="editor-toolbar"><button type="button" data-format="bold">B</button><button type="button" data-format="italic">I</button><button type="button" data-format="underline">U</button><button type="button" data-format="insertUnorderedList">List</button></div><div class="attachment-row"><label class="button secondary">＋ Attach files<input id="announcementFile" type="file" hidden multiple></label><button class="button secondary" id="announcementLinkBtn" type="button">Add link</button></div><div id="announcementAttachmentList"></div><p id="announcementMessage" class="status-message"></p><div class="modal-actions"><button class="link-button" id="cancelAnnouncementBtn" type="button">Cancel</button><button class="button primary" id="postAnnouncementBtn" type="submit">Publish</button></div></form></div></div>
+
+<div class="page-content hidden" id="notesPage">
+  <div class="page-heading"><div class="eyebrow">STUDY MATERIAL</div><h1>Notes library</h1><p class="muted" id="notesGradeText">Your grade's learning resources.</p></div>
+  <div class="filter-panel">
+    <div><label for="gradeFilter">Grade</label><select id="gradeFilter"><option value="">Selected grade</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select></div>
+    <div><label for="subjectFilter">Subject</label><select id="subjectFilter"><option value="">All subjects</option><option>Mathematics</option><option>Science</option><option>English</option><option>Geography</option><option>History</option><option>Computer Science</option></select></div>
+  </div>
+  <div id="notesGrid" class="notes-grid"><div class="empty-state">Your notes will appear here.</div></div>
+</div>
+
+<div class="page-content hidden" id="doubtsPage">
+  <div class="page-heading"><div class="eyebrow">ASKSPACE AI</div><h1>What are you curious about?</h1><p class="muted">Ask anything from your lessons. Get clear, step-by-step explanations.</p></div>
+  <div class="doubt-intro"><span class="ai-orb">✳</span><div><strong>Your study companion</strong><p>Ask a question in the message box below to get started.</p></div></div>
+  <div class="chat-view" id="chatView"><div class="messages" id="chatMessages" aria-live="polite"></div></div>
+</div>
+
+<div class="page-content hidden" id="quizzesPage">
+  <div class="page-heading"><div class="eyebrow">PRACTICE & IMPROVE</div><h1>Build a practice quiz.</h1><p class="muted">Choose a topic and let AskSpace prepare questions for you.</p></div>
+  <div class="builder-panel">
+    <div class="builder-grid">
+      <div><label for="quizSubject">Subject</label><select id="quizSubject"><option value="Any subject">Any subject</option><option>Mathematics</option><option>Science</option><option>English</option><option>Geography</option><option>History</option><option>Computer Science</option></select></div>
+      <div><label for="quizTopic">Topic or chapter</label><input id="quizTopic" placeholder="e.g. Photosynthesis"></div>
+      <div><label for="quizLength">Questions</label><select id="quizLength"><option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option></select></div>
+    </div>
+    <button class="button primary" id="createQuizBtn">Generate quiz <span>→</span></button>
+    <div id="quizArea" class="generated-area"></div>
+  </div>
+</div>
+
+<div class="page-content hidden" id="flashcardsPage">
+  <div class="page-heading"><div class="eyebrow">ACTIVE RECALL</div><h1>Revise with flashcards.</h1><p class="muted">Turn important ideas into quick revision cards.</p></div>
+  <div class="builder-panel">
+    <div class="builder-grid">
+      <div><label for="flashcardTopic">Topic or chapter</label><input id="flashcardTopic" placeholder="e.g. The human body"></div>
+      <div><label for="flashcardLength">Number of cards</label><select id="flashcardLength"><option value="6">6 cards</option><option value="8">8 cards</option><option value="12">12 cards</option></select></div>
+    </div>
+    <button class="button primary" id="createFlashcardsBtn">Create flashcards <span>→</span></button>
+    <div id="flashcardArea" class="generated-area"></div>
+  </div>
+</div>
+
+<div class="page-content hidden" id="progressPage">
+  <div class="page-heading"><div class="eyebrow">YOUR JOURNEY</div><h1>Progress, at a glance.</h1><p class="muted">Every session adds up.</p></div>
+  <div class="stats-grid">
+    <div class="stat-card"><span>Notes completed</span><strong id="completedNotes">0</strong></div>
+    <div class="stat-card"><span>Quizzes attempted</span><strong id="quizCount">0</strong></div>
+    <div class="stat-card"><span>Average score</span><strong id="averageScore">—</strong></div>
+  </div>
+  <div class="builder-panel"><h2>Keep going.</h2><p id="progressMessage" class="muted">Your activity will appear here.</p></div>
+</div>
+
+<div class="page-content hidden" id="adminPage">
+  <div class="page-heading"><div class="eyebrow">ADMINISTRATION</div><h1>Admin Centre</h1><p class="muted">Manage notes and announcements across AskSpace.</p></div>
+
+  <div class="builder-panel">
+    <h2>Upload study notes</h2>
+    <p class="muted">Choose the grade, subject and chapter. Upload a PDF for students to view.</p>
+    <form id="noteForm" class="admin-form">
+      <label for="noteTitle">Note title</label>
+      <input id="noteTitle" required placeholder="e.g. Fractions">
+
+      <label for="noteGrade">Grade</label>
+      <select id="noteGrade" required>
+        <option value="">Choose grade</option>
+        <option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+      </select>
+
+      <label for="noteSubject">Subject</label>
+      <select id="noteSubject" required>
+        <option value="">Choose subject</option>
+        <option>Mathematics</option><option>Science</option><option>English</option>
+        <option>Geography</option><option>History</option><option>Computer Science</option>
+      </select>
+
+      <label for="noteChapter">Chapter</label>
+      <input id="noteChapter" required placeholder="e.g. Chapter 4">
+
+      <label for="noteFile">PDF file</label>
+      <input id="noteFile" type="file" accept="application/pdf" required>
+
+      <button class="button primary" id="uploadNoteBtn" type="submit">Upload note</button>
+      <p id="adminMessage" class="status-message"></p>
+    </form>
+  </div>
+
+  <div class="builder-panel">
+    <h2>Manage uploaded notes</h2>
+    <p class="muted">Review and manage the notes in your library.</p>
+    <div id="adminNotesList"><div class="empty-state">Your uploaded notes will appear here.</div></div>
+  </div>
+
+  <div class="builder-panel">
+    <h2>Manage announcements</h2>
+    <p class="muted">Create and manage classroom announcements.</p>
+    <button class="button secondary" id="adminNewAnnouncementBtn" type="button">＋ Create announcement</button>
+    <div id="adminAnnouncementsList"><div class="empty-state">Your announcements will appear here.</div></div>
+  </div>
+</div>
+
+</section>
+
+<footer class="composer-wrap hidden" id="composerWrap">
+  <form id="chatForm" class="composer">
+    <input type="file" id="fileInput" accept="image/*,.pdf,.txt" hidden>
+    <div id="fileName" class="attachment-preview hidden"></div>
+    <textarea id="messageInput" rows="1" placeholder="Ask your question..." aria-label="Message AskSpace"></textarea>
+    <div class="composer-toolbar">
+      <button type="button" class="link-button" id="attachBtn">＋ Attach</button>
+      <button type="submit" class="send-button" id="sendBtn" aria-label="Send">↑</button>
+    </div>
+  </form>
+  <p class="disclaimer">AskSpace AI can make mistakes. Check important information with your notes or teacher.</p>
+</footer>
+</main>
+</div>
+
+<div class="modal-overlay hidden" id="announcementModal" role="dialog" aria-modal="true">
+  <div class="announcement-modal">
+    <div class="modal-header"><h2>Create announcement</h2><button class="icon-button" id="closeAnnouncementBtn" type="button">×</button></div>
+    <form id="announcementForm">
+      <div id="announcementTarget" class="muted"></div>
+      <label for="announcementTitle">Announcement title</label>
+      <input id="announcementTitle" placeholder="Enter a title">
+      <div id="announcementText" class="announcement-editor" contenteditable="true" data-placeholder="Write an announcement..."></div>
+      <div class="editor-toolbar">
+        <button type="button" data-format="bold">B</button>
+        <button type="button" data-format="italic">I</button>
+        <button type="button" data-format="underline">U</button>
+        <button type="button" data-format="insertUnorderedList">List</button>
+      </div>
+      <div class="attachment-row">
+        <label class="button secondary">＋ Attach files<input id="announcementFile" type="file" hidden multiple></label>
+        <button class="button secondary" id="announcementLinkBtn" type="button">Add link</button>
+      </div>
+      <div id="announcementAttachmentList"></div>
+      <p id="announcementMessage" class="status-message"></p>
+      <div class="modal-actions">
+        <button class="link-button" id="cancelAnnouncementBtn" type="button">Cancel</button>
+        <button class="button primary" id="postAnnouncementBtn" type="submit">Publish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script type="module" src="/app.js"></script>
-</body></html>
+</body>
+</html>
