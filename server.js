@@ -10,6 +10,8 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
 app.get("/api/health", (req, res) => {
   res.json({ status: "AskSpace is running" });
 });
@@ -34,7 +36,9 @@ app.post("/api/chat", async (req, res) => {
           : [];
 
     if (!messages.length) {
-      return res.status(400).json({ error: "Please enter a question." });
+      return res.status(400).json({
+        error: "Please enter a question."
+      });
     }
 
     const contents = messages
@@ -43,11 +47,19 @@ app.post("/api/chat", async (req, res) => {
       )
       .map(message => ({
         role: message.role === "assistant" ? "model" : message.role,
-        parts: [{ text: String(message.content || "").slice(0, 12000) }]
+        parts: [{
+          text: String(message.content || "").slice(0, 12000)
+        }]
       }));
 
+    if (!contents.length) {
+      return res.status(400).json({
+        error: "Please enter a valid question."
+      });
+    }
+
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -83,16 +95,16 @@ For dangerous topics, give safe, educational explanations only.`
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
+
       return res.status(response.status).json({
         error: data.error?.message || "The AI service could not answer."
       });
     }
 
-    const answer =
-      data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("")
-        .trim();
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
 
     if (!answer) {
       return res.status(502).json({
@@ -100,11 +112,12 @@ For dangerous topics, give safe, educational explanations only.`
       });
     }
 
-    res.json({ answer });
+    return res.json({ answer });
 
   } catch (error) {
     console.error("Chat error:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       error: "Something went wrong while generating your answer."
     });
   }
