@@ -1,26 +1,17 @@
-# AskSpace
+[README-UPDATE.txt](https://github.com/user-attachments/files/36512749/README-UPDATE.txt)
+ASKSPACE UPDATE
 
-A student learning workspace with grade-specific notes, AI doubt support, quizzes, flashcards and progress tracking.
+This update contains the current frontend files plus these improvements:
+1. Quiz and flashcard generation now includes the student's selected school board and grade in the AI instructions.
+2. Kids' story, quick-quiz and number-game rewards are recorded per user and grade.
+3. Repeating the same completed story/question/sum does not award XP again.
+4. A badge is earned for every 10 unique completed kids' activities, and the reward panel shows the badge count.
 
-## Existing services
-- Firebase Authentication and Firestore
-- Express server with Gemini AI
-- Optional Tavily research when configured
+INSTALL
+1. Make a backup of your current public folder.
+2. In your GitHub repository, replace public/index.html, public/style.css and public/app.js with the matching files in this update.
+3. Do not replace server.js, package.json, Firebase settings, Supabase settings, or Render environment variables for this frontend-only update.
+4. Commit the changes and wait for Render to redeploy.
 
-## Local setup
-1. Install Node.js 20 or newer.
-2. Run `npm install`.
-3. Add `GOOGLE_API_KEY` to your environment (and optionally `TAVILY_API_KEY`).
-4. Run `npm start`.
-
-## Deployment
-Keep the existing Render service and GitHub repository. Add the environment variables in Render; never commit `.env` or API keys.
-
-## Notes
-- Grades 6–8 are enabled. Grades 9–12 are marked Coming Soon.
-- Notes are stored in the existing Firestore `notes` collection.
-- The quiz builder renders interactive multiple-choice questions and calculates a score in the browser.
-- Flashcards reveal answers when clicked.
-- File attachment selection in the doubt composer is a visual placeholder; this frontend version does not upload those files to the AI.
-- Quiz and flashcard generation currently uses uploaded note titles and chapter metadata as guidance, not extracted PDF text.
-- Announcement attachments are selected in the interface but require Firebase Storage integration before they can be uploaded.
+NOTE
+Progress and reward records in this version are stored in this browser's localStorage. They are not yet synced between devices through Firestore. Board-aware AI instructions guide generation, but the AI still needs verified board syllabus content or uploaded notes to guarantee exact syllabus alignment.
