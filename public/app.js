@@ -88,8 +88,9 @@ function closeSidebar() {
   $("mobileScrim")?.classList.add("hidden");
 }
 function availableGrade(grade) {
-  return ["Grade 6", "Grade 7", "Grade 8"].includes(grade);
+  return /^Grade (?:[1-9]|1[0-2])$/.test(String(grade || ""));
 }
+function isKidsGrade() { return ["Grade 1", "Grade 2", "Grade 3", "Grade 4"].includes(currentGrade); }
 function requireGrade() {
   if (!availableGrade(currentGrade)) {
     openPage("classes");
@@ -104,10 +105,11 @@ function updateGradeLabels() {
   if ($("gradeFilter")) {
     $("gradeFilter").value = currentGrade;
     [...$("gradeFilter").options].forEach(option => {
-      if (option.value && option.value !== currentGrade) option.disabled = true;
+      option.disabled = false;
     });
   }
   setText("topbarGrade", `${currentGrade} learning space`);
+  setText("kidsGradeText", `Welcome to ${currentGrade}! Pick an activity and have fun learning.`);
 }
 function selectGrade(grade) {
   if (!availableGrade(grade)) return;
@@ -204,9 +206,9 @@ onAuthStateChanged(auth, async user => {
   $("newAnnouncementBtn")?.classList.toggle("hidden", !isAdmin() || !currentGrade);
   await Promise.all([loadNotes(), loadAnnouncements()]);
   renderHistory();
-  currentGrade = "";
-  localStorage.removeItem("askspace-grade");
-  openPage("classes");
+  currentGrade = localStorage.getItem("askspace-grade") || "";
+  if (availableGrade(currentGrade)) { updateGradeLabels(); openPage("dashboard"); }
+  else openPage("classes");
 });
 
 $("accountMenuBtn")?.addEventListener("click", () => $("accountMenu")?.classList.toggle("hidden"));
@@ -237,7 +239,8 @@ function openPage(page) {
   if (["dashboard", "notes", "doubts", "quizzes", "flashcards", "progress"].includes(page) && !requireGrade()) return;
 
   document.querySelectorAll(".page-content").forEach(el => el.classList.add("hidden"));
-  $(page + "Page")?.classList.remove("hidden");
+  const visiblePage = page === "dashboard" && isKidsGrade() ? "kidsPage" : page + "Page";
+  $(visiblePage)?.classList.remove("hidden");
   document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.page === page);
   });
@@ -346,7 +349,7 @@ $("noteForm")?.addEventListener("submit", async event => {
     return;
   }
   if (!availableGrade(grade)) {
-    setText("adminMessage", "Notes can currently be added for Grades 6, 7 and 8 only.");
+    setText("adminMessage", "Please choose a grade from Grade 1 to Grade 12.");
     return;
   }
   if (!url.startsWith("/notes/") && !/^https:\/\//i.test(url)) {
@@ -711,6 +714,77 @@ async function generateStudySet(kind) {
 }
 $("createQuizBtn")?.addEventListener("click", () => generateStudySet("quiz"));
 $("createFlashcardsBtn")?.addEventListener("click", () => generateStudySet("flashcards"));
+
+
+// KIDS LEARNING ACTIVITIES — interactive, local activities (no external paid service)
+const kidPanel = () => $("kidsActivityPanel");
+function showKidPanel(title, content) {
+  const panel = kidPanel(); if (!panel) return;
+  panel.classList.remove("hidden");
+  panel.innerHTML = `<div class="kids-panel-top"><h2>${title}</h2><button class="kids-close" type="button" data-kid-close>Close ✕</button></div>${content}`;
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function kidPlayMenu(){
+  showKidPanel("Choose a mini adventure", `<p>Pick an activity to begin. You can try as many times as you like!</p><div class="kids-options"><button data-kid-action="letters">🔤 Alphabet fun</button><button data-kid-action="numbers">🔢 Number game</button><button data-kid-action="trace">✍️ Trace a letter</button><button data-kid-action="colour">🎨 Colour studio</button><button data-kid-action="quiz">🧠 Quick quiz</button></div>`);
+}
+function kidLetters(){
+  const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  showKidPanel("Alphabet fun", `<p>Tap a letter to hear its name and see an example word.</p><div class="kids-options">${letters.map((l,i)=>`<button data-letter="${l}" data-word="${["Apple","Ball","Cat","Dog","Elephant","Fish","Grapes","House","Ice cream","Juice","Kite","Lion","Moon","Nest","Orange","Parrot","Queen","Rabbit","Sun","Tree","Umbrella","Van","Whale","Xylophone","Yak","Zebra"][i]}">${l}</button>`).join("")}</div><div id="letterResult" class="kids-question"><div class="kids-big-letter">A</div><p> A is for Apple 🍎</p></div>`);
+}
+function kidTrace(){
+  showKidPanel("Trace & write", `<p>Choose a letter, then trace over the pale guide with your finger or mouse.</p><div class="kids-action-row"><select id="traceLetter" aria-label="Choose letter">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>`<option>${l}</option>`).join("")}</select><button class="kids-pill" data-kid-clear>Clear</button></div><canvas id="traceCanvas" class="kids-canvas" width="900" height="360" aria-label="Letter tracing canvas"></canvas><p>Tip: Start at the top and follow the letter shape.</p>`);
+  setupKidCanvas("traceCanvas",true);
+}
+function kidColour(){
+  showKidPanel("Colour studio", `<p>Choose a colour and draw your own picture on the canvas.</p><div class="kids-colours">${["#ef476f","#ff9f1c","#ffd166","#06d6a0","#118ab2","#4361ee","#9b5de5","#222222"].map(c=>`<button style="background:${c}" data-brush="${c}" aria-label="Choose colour"></button>`).join("")}</div><div class="kids-action-row"><button class="kids-pill" data-kid-clear>Clear canvas</button><button class="kids-pill" data-kid-save>Download artwork</button></div><canvas id="colourCanvas" class="kids-canvas" width="900" height="360" aria-label="Colouring canvas"></canvas>`);
+  setupKidCanvas("colourCanvas",false);
+}
+let kidBrush="#ef476f";
+function setupKidCanvas(id,guide){
+  const canvas=$(id); if(!canvas)return;
+  const ctx=canvas.getContext("2d"); let drawing=false;
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=guide?12:15;ctx.strokeStyle=kidBrush;
+  if(guide){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.font="bold 245px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#e2eaf5";ctx.fillText($("traceLetter")?.value||"A",450,190);}
+  const pos=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+  canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const q=pos(e);ctx.beginPath();ctx.moveTo(q.x,q.y);});
+  canvas.addEventListener("pointermove",e=>{if(!drawing)return;const q=pos(e);ctx.lineTo(q.x,q.y);ctx.strokeStyle=guide?"#397ce5":kidBrush;ctx.stroke();});
+  canvas.addEventListener("pointerup",()=>drawing=false);canvas.addEventListener("pointercancel",()=>drawing=false);
+  canvas._reset=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);if(guide){ctx.font="bold 245px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#e2eaf5";ctx.fillText($("traceLetter")?.value||"A",450,190);}};
+}
+const stories=[
+ {title:"The Kind Little Seed",text:"A tiny seed rested in the soil. The rain gave it water and the sun gave it warmth. Slowly, a green shoot appeared. The seed grew into a plant and shared its flowers with the garden. The little seed learned that small things can grow when we care for them.",q:"What helped the seed grow?",opts:["Water and sunlight","A toy car","A loud song"],a:0},
+ {title:"Milo Shares His Toys",text:"Milo had a bright red ball. When his friend Tara came to play, Milo shared the ball. They took turns, laughed and invented a new game. Both friends had more fun together. Milo discovered that sharing can make playtime happier.",q:"What did Milo learn?",opts:["Sharing can be kind","Never play outside","Keep every toy hidden"],a:0},
+ {title:"The Curious Little Star",text:"A little star wondered how the moon shone. Each night it watched the sky and asked questions. It learned that the moon reflects light from the sun. The star was happy because curiosity helped it discover something new.",q:"What helped the star learn?",opts:["Asking questions","Going to sleep","Closing its eyes"],a:0}
+];
+function kidStories(){
+ const s=stories[Math.floor(Math.random()*stories.length)];
+ showKidPanel("Story time 📖", `<div class="kids-story-card"><h3>${s.title}</h3><p>${s.text}</p><div class="kids-action-row"><button class="kids-pill" data-kid-speak>🔊 Read story aloud</button><button class="kids-pill" data-kid-stop>Stop audio</button></div></div><h3>Story check!</h3><p>${s.q}</p><div class="kids-options">${s.opts.map((o,i)=>`<button data-story-answer="${i}" data-correct="${s.a}">${o}</button>`).join("")}</div><p id="storyFeedback" class="kids-feedback"></p>`);
+}
+function kidRhyme(){
+ const rhymes=[{t:"The Counting Train",v:"One little train goes down the track, Two bright wheels go clickety-clack. Three little birds fly up in the sky, Count with me as they go by!"},{t:"Hello, Sunny Day",v:"Hello, sun, hello, sky, Watch the fluffy clouds float by. Clap your hands and tap your feet, Learning makes the day so sweet!"}];
+ const r=rhymes[Math.floor(Math.random()*rhymes.length)];
+ showKidPanel("Rhymes & songs 🎵", `<div class="kids-story-card"><h3>${r.t}</h3><p>${r.v}</p><button class="kids-pill" data-rhyme-speak>🔊 Listen</button> <button class="kids-pill" data-kid-stop>Stop</button></div><p>These are original AskSpace rhymes. More audio and recorded songs can be added as we build the library.</p>`);
+}
+const quizBank=[{q:"How many sides does a triangle have?",o:["2","3","4"],a:1},{q:"Which letter comes after B?",o:["A","C","D"],a:1},{q:"What do plants need to grow?",o:["Sunlight and water","Shoes","A television"],a:0},{q:"What is 5 + 3?",o:["7","8","9"],a:1},{q:"Which animal says 'meow'?",o:["Dog","Cow","Cat"],a:2}];
+function kidQuiz(){const q=quizBank[Math.floor(Math.random()*quizBank.length)];showKidPanel("Quick quiz 🧠", `<div class="kids-question"><strong>${q.q}</strong><div class="kids-options">${q.o.map((o,i)=>`<button data-kid-answer="${i}" data-correct="${q.a}">${o}</button>`).join("")}</div><p class="kids-feedback" id="kidQuizFeedback"></p></div><button class="kids-pill" data-kid-action="quiz">Next question →</button>`);}
+function kidNumbers(){const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;const ans=a+b;showKidPanel("Number world 🔢", `<p>Count carefully and choose the answer.</p><div class="kids-question"><h2 style="text-align:center;font-size:34px;color:#2876e8">${a} + ${b} = ?</h2><div class="kids-options">${[ans,ans+1,Math.max(0,ans-1)].sort(()=>Math.random()-.5).map(n=>`<button data-kid-number="${n}" data-correct="${ans}">${n}</button>`).join("")}</div><p id="kidNumberFeedback" class="kids-feedback"></p></div><button class="kids-pill" data-kid-action="numbers">Try another →</button>`);}
+function speakText(text){if(!("speechSynthesis" in window)){alert("Audio reading is not supported in this browser.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.88;u.pitch=1.08;speechSynthesis.speak(u);}
+document.addEventListener("click",e=>{
+ const action=e.target.closest("[data-kid-action]")?.dataset.kidAction;
+ if(action){if(action==="play")kidPlayMenu();if(action==="letters")kidLetters();if(action==="trace")kidTrace();if(action==="colour")kidColour();if(action==="stories")kidStories();if(action==="rhymes")kidRhyme();if(action==="quiz")kidQuiz();if(action==="numbers")kidNumbers();return;}
+ if(e.target.closest("[data-kid-close]")){kidPanel()?.classList.add("hidden");return;}
+ if(e.target.closest("[data-kid-clear]")){const c=kidPanel()?.querySelector("canvas");c?._reset?.();return;}
+ const brush=e.target.closest("[data-brush]");if(brush){kidBrush=brush.dataset.brush;const c=$("colourCanvas");if(c){const ctx=c.getContext("2d");ctx.strokeStyle=kidBrush;}return;}
+ const letter=e.target.closest("[data-letter]");if(letter){const box=$("letterResult");if(box)box.innerHTML=`<div class="kids-big-letter">${letter.dataset.letter}</div><p>${letter.dataset.letter} is for ${letter.dataset.word} ✨</p>`;speakText(`${letter.dataset.letter} is for ${letter.dataset.word}`);return;}
+ const story=e.target.closest("[data-story-answer]");if(story){const ok=story.dataset.storyAnswer===story.dataset.correct;setText("storyFeedback",ok?"Wonderful listening! That's correct! ⭐":"Good try! Listen to the story once more.");return;}
+ const answer=e.target.closest("[data-kid-answer]");if(answer){setText("kidQuizFeedback",answer.dataset.kidAnswer===answer.dataset.correct?"Correct! You're a star! 🌟":"Nice try! Have another go.");return;}
+ const number=e.target.closest("[data-kid-number]");if(number){setText("kidNumberFeedback",number.dataset.kidNumber===number.dataset.correct?"You got it! Great counting! 🎉":"Almost! Count again and try.");return;}
+ if(e.target.closest("[data-kid-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
+ if(e.target.closest("[data-rhyme-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
+ if(e.target.closest("[data-kid-stop]")){window.speechSynthesis?.cancel();return;}
+ if(e.target.closest("[data-kid-save]")){const c=$("colourCanvas");if(c){const a=document.createElement("a");a.download="my-askspace-art.png";a.href=c.toDataURL("image/png");a.click();}return;}
+});
+document.addEventListener("change",e=>{if(e.target.id==="traceLetter"){const c=$("traceCanvas");c?._reset?.();}});
 
 // PROGRESS / HELP
 function updateProgress() {
