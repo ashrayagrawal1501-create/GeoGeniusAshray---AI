@@ -108,11 +108,19 @@ function updateGradeLabels() {
       option.disabled = false;
     });
   }
-  setText("topbarGrade", `${currentGrade} learning space`);
+  const board = localStorage.getItem("askspace-board");
+  setText("topbarGrade", `${currentGrade} · ${board || "Learning space"}`);
   setText("kidsGradeText", `Welcome to ${currentGrade}! Pick an activity and have fun learning.`);
 }
 function selectGrade(grade) {
   if (!availableGrade(grade)) return;
+  const board = $("schoolBoard")?.value || localStorage.getItem("askspace-board") || "";
+  if (!board) {
+    alert("Please choose your school board first.");
+    $("schoolBoard")?.focus();
+    return;
+  }
+  localStorage.setItem("askspace-board", board);
   currentGrade = grade;
   localStorage.setItem("askspace-grade", grade);
   updateGradeLabels();
@@ -207,7 +215,9 @@ onAuthStateChanged(auth, async user => {
   await Promise.all([loadNotes(), loadAnnouncements()]);
   renderHistory();
   currentGrade = localStorage.getItem("askspace-grade") || "";
-  if (availableGrade(currentGrade)) { updateGradeLabels(); openPage("dashboard"); }
+  const savedBoard = localStorage.getItem("askspace-board") || "";
+  if ($("schoolBoard")) $("schoolBoard").value = savedBoard;
+  if (availableGrade(currentGrade) && savedBoard) { updateGradeLabels(); openPage("dashboard"); }
   else openPage("classes");
 });
 
@@ -267,6 +277,9 @@ document.querySelectorAll("[data-grade]").forEach(card => {
   card.addEventListener("click", () => selectGrade(card.dataset.grade));
 });
 $("changeGradeBtn")?.addEventListener("click", () => openPage("classes"));
+$("schoolBoard")?.addEventListener("change", event => {
+  if (event.target.value) localStorage.setItem("askspace-board", event.target.value);
+});
 $("gradeSignOutBtn")?.addEventListener("click", async () => { try { await signOut(auth); } catch (error) { alert(friendlyError(error)); } });
 $("openSidebarBtn")?.addEventListener("click", () => {
   $("sidebar")?.classList.add("open");
