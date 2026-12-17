@@ -629,9 +629,12 @@ $("fileInput")?.addEventListener("change", event => {
 
 // QUIZZES AND FLASHCARDS: use selected-grade note metadata as context.
 function gradeStudyContext() {
+  const board = localStorage.getItem("askspace-board") || "General curriculum";
   const gradeNotes = notes.filter(note => note.grade === currentGrade);
-  if (!gradeNotes.length) return `There are currently no uploaded notes for ${currentGrade}. Create general ${currentGrade} level school content.`;
-  return gradeNotes.map(note => `${note.subject}: ${note.title} (${note.chapter})`).join("\n");
+  const noteContext = gradeNotes.length
+    ? gradeNotes.map(note => `${note.subject}: ${note.title} (${note.chapter})`).join("\n")
+    : `There are currently no uploaded notes for ${currentGrade}.`;
+  return `School board: ${board}\nGrade: ${currentGrade}\nUploaded note topics:\n${noteContext}`;
 }
 function showQuiz(data, area) {
   if (!data || !Array.isArray(data.questions)) throw new Error("The quiz format was incomplete. Please generate it again.");
@@ -696,9 +699,10 @@ async function generateStudySet(kind) {
   const subject = $("quizSubject")?.value || "Any subject";
   const count = Number($(isQuiz ? "quizLength" : "flashcardLength")?.value || (isQuiz ? 5 : 8));
   const context = gradeStudyContext();
+  const board = localStorage.getItem("askspace-board") || "General curriculum";
   const instruction = isQuiz
-    ? `Create exactly ${count} multiple-choice questions for ${currentGrade}, subject ${subject}, topic ${topic}. Use this note metadata only as topic guidance: ${context}. Return ONLY valid JSON, no markdown, with schema {"questions":[{"question":"...","options":["A","B","C","D"],"answerIndex":0,"explanation":"short explanation"}]}. answerIndex must be 0-3. Make questions accurate, age-appropriate and varied.`
-    : `Create ${count} concise question-answer flashcards for ${currentGrade}, topic ${topic}. Use these uploaded note titles and chapters as topic guidance: ${context}. Return ONLY valid JSON with schema {"cards":[{"front":"question or term","back":"clear answer"}]}.`;
+    ? `Create exactly ${count} multiple-choice questions for a student studying the ${board} curriculum in ${currentGrade}, subject ${subject}, topic ${topic}. Follow the level, terminology, learning objectives and question style appropriate to this board and grade. Do not mix in another board's syllabus. Use this note metadata as topic guidance only: ${context}. Return ONLY valid JSON, no markdown, with schema {"questions":[{"question":"...","options":["A","B","C","D"],"answerIndex":0,"explanation":"short explanation"}]}. answerIndex must be 0-3. Make questions accurate, age-appropriate and varied.`
+    : `Create ${count} concise question-answer flashcards for a student studying the ${board} curriculum in ${currentGrade}, topic ${topic}. Keep terminology and depth appropriate to this board and grade. Use these uploaded note titles and chapters as topic guidance: ${context}. Return ONLY valid JSON with schema {"cards":[{"front":"question or term","back":"clear answer"}]}.`;
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: instruction }] }) });
     const result = await response.json();
@@ -739,15 +743,32 @@ function updateKidRewards() {
   const within = xp % 100;
   setText("kidsXp", xp);
   setText("kidsLevel", `Level ${level} Explorer`);
-  setText("kidsXpHint", `${100 - within} XP to reach Level ${level + 1}. Keep exploring!`);
+  let completed = [];
+  try { completed = JSON.parse(localStorage.getItem(`${kidXpKey()}:completed`) || "[]"); } catch { completed = []; }
+  const badges = Math.floor((Array.isArray(completed) ? completed.length : 0) / 10);
+  setText("kidsXpHint", `${100 - within} XP to reach Level ${level + 1} · 🏅 ${badges} badge${badges === 1 ? "" : "s"} earned`);
   const fill = $("kidsXpFill"); if (fill) fill.style.width = `${within}%`;
 }
-function awardKidXp(points = 10, button) {
-  if (button?.dataset.rewarded === "yes") return;
+function awardKidXp(points = 10, button, activityKey = "") {
+  if (button?.dataset.rewarded === "yes") return false;
+  const completedKey = `${kidXpKey()}:completed`;
+  let completed = [];
+  try { completed = JSON.parse(localStorage.getItem(completedKey) || "[]"); } catch { completed = []; }
+  if (!Array.isArray(completed)) completed = [];
+  const uniqueKey = String(activityKey || "").trim();
+  if (!uniqueKey || completed.includes(uniqueKey)) {
+    if (button) { button.dataset.rewarded = "yes"; button.disabled = true; }
+    return false;
+  }
+  completed.push(uniqueKey);
+  localStorage.setItem(completedKey, JSON.stringify(completed));
   if (button) { button.dataset.rewarded = "yes"; button.disabled = true; }
   const xp = Number(localStorage.getItem(kidXpKey()) || 0) + points;
   localStorage.setItem(kidXpKey(), String(xp));
+  const badgeCount = Math.floor(completed.length / 10);
+  localStorage.setItem(`${kidXpKey()}:badges`, String(badgeCount));
   updateKidRewards();
+  return true;
 }
 function showKidPanel(title, content) {
   const panel = kidPanel(); if (!panel) return;
@@ -807,9 +828,9 @@ document.addEventListener("click",e=>{
  if(e.target.closest("[data-kid-clear]")){const c=kidPanel()?.querySelector("canvas");c?._reset?.();return;}
  const brush=e.target.closest("[data-brush]");if(brush){kidBrush=brush.dataset.brush;const c=$("colourCanvas");if(c){const ctx=c.getContext("2d");ctx.strokeStyle=kidBrush;}return;}
  const letter=e.target.closest("[data-letter]");if(letter){const box=$("letterResult");if(box)box.innerHTML=`<div class="kids-big-letter">${letter.dataset.letter}</div><p>${letter.dataset.letter} is for ${letter.dataset.word} ✨</p>`;speakText(`${letter.dataset.letter} is for ${letter.dataset.word}`);return;}
- const story=e.target.closest("[data-story-answer]");if(story){const ok=story.dataset.storyAnswer===story.dataset.correct;setText("storyFeedback",ok?"Wonderful listening! +10 XP ⭐":"Good try! Listen to the story once more.");if(ok)awardKidXp(10,story);return;}
- const answer=e.target.closest("[data-kid-answer]");if(answer){const ok=answer.dataset.kidAnswer===answer.dataset.correct;setText("kidQuizFeedback",ok?"Correct! +10 XP. You're a star! 🌟":"Nice try! Have another go.");if(ok)awardKidXp(10,answer);return;}
- const number=e.target.closest("[data-kid-number]");if(number){const ok=number.dataset.kidNumber===number.dataset.correct;setText("kidNumberFeedback",ok?"You got it! +10 XP! 🎉":"Almost! Count again and try.");if(ok)awardKidXp(10,number);return;}
+ const story=e.target.closest("[data-story-answer]");if(story){const ok=story.dataset.storyAnswer===story.dataset.correct;const earned=ok&&awardKidXp(10,story,`story:${kidPanel()?.querySelector(".kids-story-card h3")?.textContent || "story"}`);setText("storyFeedback",!ok?"Good try! Listen to the story once more.":earned?"Wonderful listening! +10 XP ⭐":"You completed this story before. No repeat XP, but you can keep practising!");return;}
+ const answer=e.target.closest("[data-kid-answer]");if(answer){const ok=answer.dataset.kidAnswer===answer.dataset.correct;const earned=ok&&awardKidXp(10,answer,`quiz:${answer.closest(".kids-question")?.querySelector("strong")?.textContent || "question"}`);setText("kidQuizFeedback",!ok?"Nice try! Have another go.":earned?"Correct! +10 XP. You're a star! 🌟":"You answered this question before. No repeat XP, but great practice!");return;}
+ const number=e.target.closest("[data-kid-number]");if(number){const ok=number.dataset.kidNumber===number.dataset.correct;const earned=ok&&awardKidXp(10,number,`number:${number.closest(".kids-question")?.querySelector("h2")?.textContent || "sum"}`);setText("kidNumberFeedback",!ok?"Almost! Count again and try.":earned?"You got it! +10 XP! 🎉":"You solved this sum before. No repeat XP, but keep practising!");return;}
  if(e.target.closest("[data-kid-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
  if(e.target.closest("[data-rhyme-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
  if(e.target.closest("[data-kid-stop]")){window.speechSynthesis?.cancel();return;}
