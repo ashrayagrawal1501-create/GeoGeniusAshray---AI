@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080914">
-<meta name="description" content="AskSpace — a calmer place to learn.">
-<title>AskSpace — Learn with clarity</title>
+<meta name="theme-color" content="#1769c2">
+<meta name="description" content="AskSpace — a colourful place to learn, play and grow.">
+<title>AskSpace — Learn, play and grow</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -68,15 +68,20 @@
     <h1>Choose your grade.</h1>
     <p class="muted">Select your level to enter your classroom.</p>
     <div class="grade-grid" id="classesGrid">
+      <button class="grade-card" data-grade="Grade 1"><span class="grade-index">01</span><span class="grade-name">Grade 1</span><span class="grade-caption">Let's play and learn!</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 2"><span class="grade-index">02</span><span class="grade-name">Grade 2</span><span class="grade-caption">Let's play and learn!</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 3"><span class="grade-index">03</span><span class="grade-name">Grade 3</span><span class="grade-caption">Discover something new!</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 4"><span class="grade-index">04</span><span class="grade-name">Grade 4</span><span class="grade-caption">Discover something new!</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 5"><span class="grade-index">05</span><span class="grade-name">Grade 5</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 6"><span class="grade-index">06</span><span class="grade-name">Grade 6</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 7"><span class="grade-index">07</span><span class="grade-name">Grade 7</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 8"><span class="grade-index">08</span><span class="grade-name">Grade 8</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
-      <button class="grade-card unavailable" disabled><span class="grade-index">09</span><span class="grade-name">Grade 9</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" disabled><span class="grade-index">10</span><span class="grade-name">Grade 10</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" disabled><span class="grade-index">11</span><span class="grade-name">Grade 11</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
-      <button class="grade-card unavailable" disabled><span class="grade-index">12</span><span class="grade-name">Grade 12</span><span class="grade-caption">Learning space in preparation</span><span class="coming-soon">COMING SOON</span></button>
+      <button class="grade-card" data-grade="Grade 9"><span class="grade-index">09</span><span class="grade-name">Grade 9</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 10"><span class="grade-index">10</span><span class="grade-name">Grade 10</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 11"><span class="grade-index">11</span><span class="grade-name">Grade 11</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
+      <button class="grade-card" data-grade="Grade 12"><span class="grade-index">12</span><span class="grade-name">Grade 12</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
     </div>
-    <p class="grade-footnote">Choose a grade to continue · AskSpace</p>
+    <p class="grade-footnote">Choose a grade to continue · AskSpace</p>Choose a grade to continue · AskSpace</p>
   </main>
 </section>
 
@@ -147,10 +152,33 @@
   </section>
 </div>
 
+
+<div class="page-content kids-home hidden" id="kidsPage">
+  <div class="kids-greeting"><div><span class="kids-kicker">WELCOME TO YOUR LEARNING WORLD ✨</span><h1>Hi, little explorer!</h1><p id="kidsGradeText">Pick something fun to learn today.</p></div><div class="kids-mascot" aria-hidden="true">🚀</div></div>
+  <div class="kids-daily-banner"><div><span>🌈 YOUR DAILY ADVENTURE</span><h2>Learn a little. Play a lot.</h2><p>Every activity helps your brain grow stronger.</p></div><div class="banner-emoji">⭐</div></div>
+  <h2 class="kids-section-title">What would you like to do?</h2>
+  <div class="kids-choice-grid">
+    <button class="kids-choice choice-play" data-kid-action="play"><span>🎮</span><strong>Play & Learn</strong><small>Games, tracing and colouring</small></button>
+    <button class="kids-choice choice-rhyme" data-kid-action="rhymes"><span>🎵</span><strong>Rhymes & Songs</strong><small>Listen and sing along</small></button>
+    <button class="kids-choice choice-story" data-kid-action="stories"><span>📚</span><strong>Story Time</strong><small>Stories with a little quiz</small></button>
+    <button class="kids-choice choice-quiz" data-kid-action="quiz"><span>🧠</span><strong>Quick Quiz</strong><small>Try fun questions</small></button>
+  </div>
+  <div class="kids-section-head"><h2>Explore activities</h2><span>Made for curious minds</span></div>
+  <div class="kids-activity-grid">
+    <button class="kids-activity" data-kid-action="letters"><span class="activity-art art-letter">Aa</span><strong>Alphabet Fun</strong><small>Letters and sounds</small></button>
+    <button class="kids-activity" data-kid-action="numbers"><span class="activity-art art-number">123</span><strong>Number World</strong><small>Count and calculate</small></button>
+    <button class="kids-activity" data-kid-action="trace"><span class="activity-art art-trace">✍️</span><strong>Trace & Write</strong><small>Practise your letters</small></button>
+    <button class="kids-activity" data-kid-action="colour"><span class="activity-art art-colour">🎨</span><strong>Colour Studio</strong><small>Make your own art</small></button>
+    <button class="kids-activity" data-kid-action="stories"><span class="activity-art art-story">🦊</span><strong>Animal Stories</strong><small>Listen and learn</small></button>
+    <button class="kids-activity" data-kid-action="quiz"><span class="activity-art art-puzzle">🧩</span><strong>Brain Boosters</strong><small>Little challenges</small></button>
+  </div>
+  <div id="kidsActivityPanel" class="kids-activity-panel hidden" aria-live="polite"></div>
+</div>
+
 <div class="page-content hidden" id="notesPage">
   <div class="page-heading"><div class="eyebrow">STUDY MATERIAL</div><h1>Notes library</h1><p class="muted" id="notesGradeText">Your grade's learning resources.</p></div>
   <div class="filter-panel">
-    <div><label for="gradeFilter">Grade</label><select id="gradeFilter"><option value="">Selected grade</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select></div>
+    <div><label for="gradeFilter">Grade</label><select id="gradeFilter"><option value="">Selected grade</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select></div>
     <div><label for="subjectFilter">Subject</label><select id="subjectFilter"><option value="">All subjects</option><option>Mathematics</option><option>Science</option><option>English</option><option>Geography</option><option>History</option><option>Computer Science</option></select></div>
   </div>
   <div id="notesGrid" class="notes-grid"><div class="empty-state">Your notes will appear here.</div></div>
@@ -210,7 +238,7 @@
       <label for="noteGrade">Grade</label>
       <select id="noteGrade" required>
         <option value="">Choose grade</option>
-        <option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+        <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
       </select>
 
       <label for="noteSubject">Subject</label>
@@ -223,8 +251,9 @@
       <label for="noteChapter">Chapter</label>
       <input id="noteChapter" required placeholder="e.g. Chapter 4">
 
-      <label for="noteFile">PDF file</label>
-      <input id="noteFile" type="file" accept="application/pdf" required>
+      <label for="noteUrl">PDF or resource link</label>
+      <input id="noteUrl" type="url" placeholder="https://... or /notes/file.pdf" required>
+      <p class="muted admin-hint">Add a hosted PDF link. Direct file uploads will be enabled after Firebase Storage is configured.</p>
 
       <button class="button primary" id="uploadNoteBtn" type="submit">Upload note</button>
       <p id="adminMessage" class="status-message"></p>
