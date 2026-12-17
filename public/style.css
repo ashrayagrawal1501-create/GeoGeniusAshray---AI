@@ -24,3 +24,23 @@ input,select,textarea{background:#fff;border-color:#d8e4f3;color:#172747}input::
 
 /* Learning rewards */
 .kids-reward-card{margin:16px 0 24px;padding:18px 22px;border:1px solid #dce8f7;border-radius:20px;background:linear-gradient(110deg,#fff7d9,#fff 58%,#eaf8ff);box-shadow:0 8px 22px #254d7910}.kids-reward-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.kids-reward-top>div:first-child{display:grid;gap:5px}.kids-reward-kicker{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#a36b13}.kids-reward-top strong{font:800 17px Manrope,sans-serif;color:#29476b}.kids-xp-total{font-weight:900;color:#b77813;background:#fff0c5;border-radius:999px;padding:9px 14px}.kids-xp-track{height:10px;background:#e7edf6;border-radius:99px;overflow:hidden;margin-top:14px}.kids-xp-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffbd42,#f28d43);border-radius:99px;transition:width .3s}.kids-reward-card p{margin:8px 0 0;font-size:11px;color:#75869d}
+
+/* AskSpace rainbow learning universe refresh */
+:root{--bg:#eafcff;--surface:#ffffff;--surface2:#f3fff9;--line:#d5f0ed;--text:#17384a;--muted:#5d7c89;--accent:#00aeca;--accent2:#21c98b;--good:#17ad78;--radius:22px}
+html,body{background:linear-gradient(135deg,#e5fbff 0%,#effff5 42%,#fff0f7 76%,#fff9df 100%);color:#17384a}
+.auth-screen{background:linear-gradient(125deg,#bff5f4 0%,#d8fff0 35%,#ffe0ee 70%,#fff1b8 100%)}
+.auth-aside{border-color:#ffffff80}.auth-message h1 em{color:#ff6e9e}.auth-orbit{border-color:#ffffffa8}.auth-orbit:before,.auth-orbit:after{border-color:#ffffffa8}
+.auth-card,.tool-card,.announcement-card,.study-panel,.note-card,.doubt-intro,.builder-panel,.stat-card,.quiz-question,.flashcard,.filter-panel{border-color:#d8efec;box-shadow:0 10px 28px #168f9a12}
+.button.primary,.send-button{background:linear-gradient(110deg,#00b7d2,#20c98c);box-shadow:0 9px 22px #00b7d233}
+.grade-screen{background:linear-gradient(135deg,#bff5f4,#d8ffe9 35%,#ffe0ef 70%,#fff1b8)}
+.grade-card:nth-child(4n+1){background:linear-gradient(145deg,#fff0b8,#fff)}.grade-card:nth-child(4n+2){background:linear-gradient(145deg,#c9f7ff,#fff)}.grade-card:nth-child(4n+3){background:linear-gradient(145deg,#ffe0ee,#fff)}.grade-card:nth-child(4n){background:linear-gradient(145deg,#d8ffe8,#fff)}
+.sidebar{background:linear-gradient(180deg,#ffffff,#efffff);border-color:#cdece8}.nav-btn:hover,.nav-btn.active{background:#d8f8f2;color:#087c79}.nav-btn span{color:#00a7b8}.new-chat-btn{background:#dff9ff;border-color:#b9edf1;color:#087d91}
+.main-panel,.conversation{background:transparent}.topbar{background:#ffffffd9;border-color:#d9eeeb;backdrop-filter:blur(14px)}
+.dashboard-hero,.kids-daily-banner{background:linear-gradient(115deg,#00b8d2 0%,#18c995 55%,#8bdc7d 100%);box-shadow:0 15px 30px #0daea72b}
+.tool-card:nth-child(4n+1){background:linear-gradient(145deg,#d9faff,#fff)}.tool-card:nth-child(4n+2){background:linear-gradient(145deg,#dcffeb,#fff)}.tool-card:nth-child(4n+3){background:linear-gradient(145deg,#ffe3ef,#fff)}.tool-card:nth-child(4n){background:linear-gradient(145deg,#fff4c9,#fff)}
+.tool-card,.kids-choice,.kids-activity,.feature-card{border-radius:22px;transition:transform .2s ease,box-shadow .2s ease}.tool-card:hover,.kids-choice:hover,.kids-activity:hover,.feature-card:hover{transform:translateY(-5px);box-shadow:0 16px 30px #188e9b20}
+.kids-home{background:radial-gradient(circle at 8% 12%,#d7fbff 0 12%,transparent 28%),radial-gradient(circle at 92% 24%,#ffe0ee 0 10%,transparent 25%),radial-gradient(circle at 80% 85%,#fff0b8 0 10%,transparent 26%);border-radius:26px;padding:14px}
+.kids-kicker{color:#079c9c}.kids-greeting h1,.kids-section-title,.kids-section-head h2{color:#173e50}.kids-choice{box-shadow:0 8px 20px #1c7d8114}.choice-play{background:linear-gradient(140deg,#fff0b8,#fff9df)}.choice-rhyme{background:linear-gradient(140deg,#c9f7ff,#effdff)}.choice-story{background:linear-gradient(140deg,#ffe0ef,#fff4f8)}.choice-quiz{background:linear-gradient(140deg,#d8ffe8,#f4fff8)}
+.kids-activity:nth-child(4n+1){background:#fff8df}.kids-activity:nth-child(4n+2){background:#e4fbff}.kids-activity:nth-child(4n+3){background:#ffeaf2}.kids-activity:nth-child(4n){background:#e7ffef}
+.board-picker{max-width:520px;margin:24px auto 28px;padding:20px 22px;border:2px solid #ffffffbd;border-radius:22px;background:#ffffffb8;box-shadow:0 12px 28px #1c84951a;display:grid;gap:9px;text-align:left}.board-picker label{font-weight:800;color:#174b5a}.board-picker select{width:100%;padding:13px 15px;border:2px solid #b8e9e6;border-radius:14px;background:#fff;color:#17384a;font:700 14px 'DM Sans',sans-serif}.board-picker span{font-size:12px;color:#607f88}
+@media(max-width:600px){.board-picker{margin:18px 0;padding:16px}}
