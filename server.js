@@ -3,6 +3,8 @@ require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
+const multer = require("multer");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -12,17 +14,106 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype !== "application/pdf") {
+      return cb(new Error("Only PDF files are allowed."));
+    }
+    cb(null, true);
+  }
+});
+
 app.get("/api/health", (req, res) => {
   res.json({ status: "AskSpace is running" });
 });
 
+// UPLOAD NOTES TO SUPABASE
+app.post("/api/notes/upload", upload.single("file"), async (req, res) => {
+  try {
+    const url = process.env.SUPABASE_URL;
+    const secret = process.env.SUPABASE_SECRET_KEY;
+
+    if (!url || !secret) {
+      return res.status(500).json({
+        error: "Supabase environment variables are missing."
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: "Please select a PDF." });
+    }
+
+    const grade = String(req.body.grade || "").trim();
+    const subject = String(req.body.subject || "").trim();
+
+    if (!grade || !subject) {
+      return res.status(400).json({
+        error: "Please select a grade and subject."
+      });
+    }
+
+    const safePart = value =>
+      value.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 50);
+
+    const filename =
+      `${crypto.randomUUID()}-${safePart(req.file.originalname.replace(/\.pdf$/i, ""))}.pdf`;
+
+    const filePath =
+      `${safePart(grade)}/${safePart(subject)}/${filename}`;
+
+    const uploadResponse = await fetch(
+      `${url}/storage/v1/object/notes/${filePath.split("/").map(encodeURIComponent).join("/")}`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${secret}`,
+          "apikey": secret,
+          "Content-Type": "application/pdf",
+          "x-upsert": "false"
+        },
+        body: req.file.buffer
+      }
+    );
+
+    const result = await uploadResponse.json();
+
+    if (!uploadResponse.ok) {
+      console.error("Supabase upload error:", result);
+      return res.status(500).json({
+        error: result.message || "Could not upload the note."
+      });
+    }
+
+    const publicUrl =
+      `${url}/storage/v1/object/public/notes/${filePath.split("/").map(encodeURIComponent).join("/")}`;
+
+    res.json({
+      success: true,
+      message: "Note uploaded successfully!",
+      name: req.file.originalname,
+      grade,
+      subject,
+      url: publicUrl
+    });
+
+  } catch (error) {
+    console.error("Upload error:", error);
+    res.status(500).json({
+      error: error.message || "Note upload failed."
+    });
+  }
+});
+
+// AI CHAT
 app.post("/api/chat", async (req, res) => {
   try {
     const apiKey = process.env.GOOGLE_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "Google AI API key is missing. Check Render environment variables."
+        error: "Google AI API key is missing."
       });
     }
 
@@ -95,7 +186,6 @@ For dangerous topics, give safe, educational explanations only.`
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
-
       return res.status(response.status).json({
         error: data.error?.message || "The AI service could not answer."
       });
@@ -116,11 +206,17 @@ For dangerous topics, give safe, educational explanations only.`
 
   } catch (error) {
     console.error("Chat error:", error);
-
     return res.status(500).json({
       error: "Something went wrong while generating your answer."
     });
   }
+});
+
+// Handle upload errors
+app.use((err, req, res, next) => {
+  res.status(400).json({
+    error: err.message || "Upload error."
+  });
 });
 
 app.listen(PORT, () => {
