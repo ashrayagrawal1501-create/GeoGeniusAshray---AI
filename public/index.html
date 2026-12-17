@@ -66,7 +66,20 @@
   <main class="grade-main">
     <div class="eyebrow">YOUR LEARNING SPACE</div>
     <h1>Choose your grade.</h1>
-    <p class="muted">Select your level to enter your classroom.</p>
+    <p class="muted">First choose your school board, then select your grade.</p>
+    <div class="board-picker">
+      <label for="schoolBoard">Which school board do you study?</label>
+      <select id="schoolBoard" required>
+        <option value="">Choose your board</option>
+        <option value="Cambridge IGCSE">Cambridge IGCSE</option>
+        <option value="ICSE">ICSE</option>
+        <option value="CBSE">CBSE</option>
+        <option value="IB">IB</option>
+        <option value="State Board">State Board</option>
+        <option value="Other">Other</option>
+      </select>
+      <span>Your notes, quizzes and learning path can be organised around your board.</span>
+    </div>
     <div class="grade-grid" id="classesGrid">
       <button class="grade-card" data-grade="Grade 1"><span class="grade-index">01</span><span class="grade-name">Grade 1</span><span class="grade-caption">Let's play and learn!</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 2"><span class="grade-index">02</span><span class="grade-name">Grade 2</span><span class="grade-caption">Let's play and learn!</span><span class="grade-arrow">↗</span></button>
@@ -81,7 +94,7 @@
       <button class="grade-card" data-grade="Grade 11"><span class="grade-index">11</span><span class="grade-name">Grade 11</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
       <button class="grade-card" data-grade="Grade 12"><span class="grade-index">12</span><span class="grade-name">Grade 12</span><span class="grade-caption">Explore your learning space</span><span class="grade-arrow">↗</span></button>
     </div>
-    <p class="grade-footnote">Choose a grade to continue · AskSpace</p>Choose a grade to continue · AskSpace</p>
+    <p class="grade-footnote">Choose a grade to continue · AskSpace</p>
   </main>
 </section>
 
@@ -145,6 +158,7 @@
     <button class="tool-card" data-go="doubts"><span class="tool-symbol">✳</span><strong>Ask a doubt</strong><span>Understand a difficult concept</span><b>↗</b></button>
     <button class="tool-card" data-go="quizzes"><span class="tool-symbol">▣</span><strong>Practice quiz</strong><span>Test what you have learned</span><b>↗</b></button>
     <button class="tool-card" data-go="flashcards"><span class="tool-symbol">▧</span><strong>Flashcards</strong><span>Revise key ideas quickly</span><b>↗</b></button>
+    <button class="tool-card" data-go="progress"><span class="tool-symbol">🏆</span><strong>My progress</strong><span>See your learning activity</span><b>↗</b></button>
   </div>
   <section class="announcement-section">
     <div class="section-heading"><div><div class="eyebrow">CLASSROOM</div><h2>Announcements</h2></div><button class="button secondary hidden" id="newAnnouncementBtn" type="button">＋ New post</button></div>
