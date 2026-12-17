@@ -251,6 +251,7 @@ function openPage(page) {
   if (page === "progress") updateProgress();
   if (page === "dashboard") {
     updateGradeLabels();
+    if (isKidsGrade()) updateKidRewards();
     $("newAnnouncementBtn")?.classList.toggle("hidden", !isAdmin());
     renderAnnouncements();
   }
@@ -718,6 +719,23 @@ $("createFlashcardsBtn")?.addEventListener("click", () => generateStudySet("flas
 
 // KIDS LEARNING ACTIVITIES — interactive, local activities (no external paid service)
 const kidPanel = () => $("kidsActivityPanel");
+function kidXpKey() { return `askspace:${currentUser?.uid || "guest"}:${currentGrade}:xp`; }
+function updateKidRewards() {
+  const xp = Number(localStorage.getItem(kidXpKey()) || 0);
+  const level = Math.floor(xp / 100) + 1;
+  const within = xp % 100;
+  setText("kidsXp", xp);
+  setText("kidsLevel", `Level ${level} Explorer`);
+  setText("kidsXpHint", `${100 - within} XP to reach Level ${level + 1}. Keep exploring!`);
+  const fill = $("kidsXpFill"); if (fill) fill.style.width = `${within}%`;
+}
+function awardKidXp(points = 10, button) {
+  if (button?.dataset.rewarded === "yes") return;
+  if (button) { button.dataset.rewarded = "yes"; button.disabled = true; }
+  const xp = Number(localStorage.getItem(kidXpKey()) || 0) + points;
+  localStorage.setItem(kidXpKey(), String(xp));
+  updateKidRewards();
+}
 function showKidPanel(title, content) {
   const panel = kidPanel(); if (!panel) return;
   panel.classList.remove("hidden");
@@ -776,9 +794,9 @@ document.addEventListener("click",e=>{
  if(e.target.closest("[data-kid-clear]")){const c=kidPanel()?.querySelector("canvas");c?._reset?.();return;}
  const brush=e.target.closest("[data-brush]");if(brush){kidBrush=brush.dataset.brush;const c=$("colourCanvas");if(c){const ctx=c.getContext("2d");ctx.strokeStyle=kidBrush;}return;}
  const letter=e.target.closest("[data-letter]");if(letter){const box=$("letterResult");if(box)box.innerHTML=`<div class="kids-big-letter">${letter.dataset.letter}</div><p>${letter.dataset.letter} is for ${letter.dataset.word} ✨</p>`;speakText(`${letter.dataset.letter} is for ${letter.dataset.word}`);return;}
- const story=e.target.closest("[data-story-answer]");if(story){const ok=story.dataset.storyAnswer===story.dataset.correct;setText("storyFeedback",ok?"Wonderful listening! That's correct! ⭐":"Good try! Listen to the story once more.");return;}
- const answer=e.target.closest("[data-kid-answer]");if(answer){setText("kidQuizFeedback",answer.dataset.kidAnswer===answer.dataset.correct?"Correct! You're a star! 🌟":"Nice try! Have another go.");return;}
- const number=e.target.closest("[data-kid-number]");if(number){setText("kidNumberFeedback",number.dataset.kidNumber===number.dataset.correct?"You got it! Great counting! 🎉":"Almost! Count again and try.");return;}
+ const story=e.target.closest("[data-story-answer]");if(story){const ok=story.dataset.storyAnswer===story.dataset.correct;setText("storyFeedback",ok?"Wonderful listening! +10 XP ⭐":"Good try! Listen to the story once more.");if(ok)awardKidXp(10,story);return;}
+ const answer=e.target.closest("[data-kid-answer]");if(answer){const ok=answer.dataset.kidAnswer===answer.dataset.correct;setText("kidQuizFeedback",ok?"Correct! +10 XP. You're a star! 🌟":"Nice try! Have another go.");if(ok)awardKidXp(10,answer);return;}
+ const number=e.target.closest("[data-kid-number]");if(number){const ok=number.dataset.kidNumber===number.dataset.correct;setText("kidNumberFeedback",ok?"You got it! +10 XP! 🎉":"Almost! Count again and try.");if(ok)awardKidXp(10,number);return;}
  if(e.target.closest("[data-kid-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
  if(e.target.closest("[data-rhyme-speak]")){const t=kidPanel()?.querySelector(".kids-story-card p")?.textContent;speakText(t||"");return;}
  if(e.target.closest("[data-kid-stop]")){window.speechSynthesis?.cancel();return;}
